@@ -114,7 +114,12 @@ public class PlayerUtils implements Listener {
                 if (cachedResult != null) {
                     result = cachedResult.getValue();
                 } else if (InteractiveChat.perms != null) {
-                    result = InteractiveChat.perms.playerHas(Bukkit.getWorlds().get(0).getName(), Bukkit.getOfflinePlayer(uuid), permission);
+                    try {
+                        result = (boolean) InteractiveChat.perms.getClass().getMethod("playerHas", String.class, org.bukkit.OfflinePlayer.class, String.class).invoke(InteractiveChat.perms, Bukkit.getWorlds().get(0).getName(), Bukkit.getOfflinePlayer(uuid), permission);
+                    } catch (ReflectiveOperationException e) {
+                        e.printStackTrace();
+                        result = def;
+                    }
                 } else {
                     // Vault is optional on Folia (the official Vault build is not marked
                     // Folia-supported). Without a permission provider, use the caller's default.

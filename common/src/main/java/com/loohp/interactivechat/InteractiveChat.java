@@ -83,7 +83,6 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import net.md_5.bungee.chat.ComponentSerializer;
-import net.milkbowl.vault.permission.Permission;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.core.Filter;
@@ -157,7 +156,7 @@ public class InteractiveChat extends JavaPlugin {
     public static Boolean bedrockHook = false;
     public static Boolean tritonHook = false;
 
-    public static Permission perms = null;
+    public static Object perms = null;
 
     public static boolean t = true;
 
@@ -579,9 +578,16 @@ public class InteractiveChat extends JavaPlugin {
             getServer().getPluginManager().registerEvents(new PaperChatEvents(), this);
         }
 
-        RegisteredServiceProvider<Permission> rsp = getServer().getServicesManager().getRegistration(Permission.class);
-        if (rsp != null) {
-            perms = rsp.getProvider();
+        try {
+            // Keep Vault API off the startup link path. Official Vault is not marked
+            // Folia-supported, so the plugin must still enable without it.
+            Class<?> permissionClass = Class.forName("net.milkbowl.vault.permission.Permission");
+            RegisteredServiceProvider<?> rsp = getServer().getServicesManager().getRegistration((Class) permissionClass);
+            if (rsp != null) {
+                perms = rsp.getProvider();
+            }
+        } catch (ClassNotFoundException ignore) {
+            perms = null;
         }
 
         if (isPluginEnabled("CMI", false)) {
