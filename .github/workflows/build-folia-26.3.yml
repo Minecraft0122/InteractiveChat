@@ -73,3 +73,37 @@ jobs:
             common/target/InteractiveChat-2026.1.4.0.jar
             .ci/plugin.sha256
           if-no-files-found: error
+
+      - name: Smoke test on Folia 26.3
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p .ci/server/plugins
+          cp .ci/folia-26.3.jar .ci/server/folia.jar
+          cp common/target/InteractiveChat-2026.1.4.0.jar .ci/server/plugins/
+          gh release download --repo PlaceholderAPI/PlaceholderAPI --pattern '*.jar' --dir .ci/server/plugins --clobber
+          gh release download --repo MilkBowl/Vault --pattern '*.jar' --dir .ci/server/plugins --clobber
+          gh release download --repo dmulloy2/ProtocolLib --pattern '*.jar' --dir .ci/server/plugins --clobber
+          echo 'eula=true' > .ci/server/eula.txt
+          printf 'online-mode=false\nspawn-protection=0\nlevel-type=flat\n' > .ci/server/server.properties
+          cd .ci/server
+          set +e
+          timeout 240s java -Xms1G -Xmx1500M -jar folia.jar --nogui > folia-smoke.log 2>&1
+          status=$?
+          set -e
+          echo "Folia process exit: $status"
+          tail -150 folia-smoke.log
+          if grep -q 'Error occurred while enabling InteractiveChat' folia-smoke.log; then
+            echo 'InteractiveChat failed to enable'
+            exit 1
+          fi
+          grep -q 'InteractiveChat has been Enabled!' folia-smoke.log
+
+      - name: Upload Folia smoke test log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Folia-26.3-smoke-log
+          path: .ci/server/folia-smoke.log
+          if-no-files-found: ignore
