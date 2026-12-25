@@ -111,3 +111,6 @@ buildNumber.properties
 # Common working directory
 run/
 .run/
+
+# Locally downloaded plugin artifacts
+dist/
