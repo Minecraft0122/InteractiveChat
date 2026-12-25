@@ -27,6 +27,10 @@ Plugins built against Spigot usually also work with [Paper](https://papermc.io/)
 
 - [Jenkins](https://ci.loohpjames.com/job/InteractiveChat/)
 
+## Building for Folia 26.3
+
+Run the `Build Folia 26.3 plugin` GitHub Actions workflow to download Folia 26.3-31, compile the `V26_3` module against that server's classes, package the plugin, and upload the `InteractiveChat-26.3-Folia` artifact. The workflow also starts Folia 26.3 with the built jar and asserts that InteractiveChat enables successfully.
+
 ## Maven
 ```html
 <repository>
@@ -48,7 +52,7 @@ Replace `VERSION` with the version number.
 
 - [ProtocolLib](https://www.spigotmc.org/resources/protocollib.1997/)
 - [PlaceholderAPI](https://www.spigotmc.org/resources/placeholderapi.6245/)
-- [Vault](https://www.spigotmc.org/resources/vault.34315/)
+- [Vault](https://www.spigotmc.org/resources/vault.34315/) (optional on Folia: the official Vault 1.7.3 jar is not marked Folia-supported; InteractiveChat loads without it and falls back to the caller's default for offline permission checks)
 
 ## Soft Dependencies
 
