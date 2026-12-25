@@ -169,6 +169,7 @@ public class V26_3 extends NMSWrapper {
 
     //paper
     private Method paperChatDecoratorDecorateMethod;
+    private Method chatDecoratorDecorateMethod;
     private Method paperComponentSerializationLocalizedCodec;
 
     public V26_3() {
@@ -193,6 +194,7 @@ public class V26_3 extends NMSWrapper {
         }
         //paper
         paperChatDecoratorDecorateMethod = Arrays.stream(ChatDecorator.class.getMethods()).filter(m -> m.getParameterCount() == 3).findFirst().orElse(null);
+        chatDecoratorDecorateMethod = Arrays.stream(ChatDecorator.class.getMethods()).filter(m -> m.getParameterCount() == 2).findFirst().orElse(null);
         paperComponentSerializationLocalizedCodec = Arrays.stream(ComponentSerialization.class.getMethods()).filter(m -> m.getName().equalsIgnoreCase("localizedCodec")).findFirst().orElse(null);
     }
 
@@ -615,11 +617,17 @@ public class V26_3 extends NMSWrapper {
         try {
             ChatDecorator chatDecorator = ((CraftServer) Bukkit.getServer()).getServer().getChatDecorator();
             ServerPlayer entityPlayer = ((CraftPlayer) player).getHandle();
-            if (paperChatDecoratorDecorateMethod == null) {
-                return CompletableFuture.completedFuture(chatDecorator.decorate(entityPlayer, CraftChatMessage.fromJSON(GsonComponentSerializer.gson().serialize(message))));
+            net.minecraft.network.chat.Component serialized = CraftChatMessage.fromJSON(GsonComponentSerializer.gson().serialize(message));
+            Object decorated;
+            if (paperChatDecoratorDecorateMethod != null) {
+                decorated = paperChatDecoratorDecorateMethod.invoke(chatDecorator, entityPlayer, null, serialized);
+            } else if (chatDecoratorDecorateMethod != null) {
+                decorated = chatDecoratorDecorateMethod.invoke(chatDecorator, entityPlayer, serialized);
             } else {
-                return (CompletableFuture<net.minecraft.network.chat.Component>) paperChatDecoratorDecorateMethod.invoke(chatDecorator, entityPlayer, null, CraftChatMessage.fromJSON(GsonComponentSerializer.gson().serialize(message)));
+                throw new IllegalStateException("No chat decorator method found");
             }
+            // Spigot returns a Component, while Paper's async decorator returns a CompletableFuture.
+            return decorated instanceof CompletableFuture ? (CompletableFuture<net.minecraft.network.chat.Component>) decorated : CompletableFuture.completedFuture((net.minecraft.network.chat.Component) decorated);
         } catch (IllegalAccessException | InvocationTargetException e) {
             throw new RuntimeException(e);
         }

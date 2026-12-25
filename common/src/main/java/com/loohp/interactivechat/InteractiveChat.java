@@ -165,7 +165,7 @@ public class InteractiveChat extends JavaPlugin {
     public static boolean titleListener = false;
 
     public static boolean usePaperModernChatEvent = false;
-    public static boolean paperChatEventEditOriginalMessageField = true;
+    public static boolean paperChatEventAvailable = false;
 
     public static boolean chatPreviewRemoveClickAndHover = false;
 
@@ -442,6 +442,12 @@ public class InteractiveChat extends JavaPlugin {
 
         exactMinecraftVersion = Bukkit.getVersion().substring(Bukkit.getVersion().indexOf("(") + 5, Bukkit.getVersion().indexOf(")"));
         version = MCVersion.resolve();
+        try {
+            Class.forName("io.papermc.paper.event.player.AsyncChatEvent");
+            paperChatEventAvailable = true;
+        } catch (ClassNotFoundException ignore) {
+            paperChatEventAvailable = false;
+        }
 
         if (!version.isSupported()) {
             getServer().getConsoleSender().sendMessage(ChatColor.RED + "[InteractiveChat] This version of minecraft is unsupported! (" + version.toString() + ")");
@@ -569,12 +575,8 @@ public class InteractiveChat extends JavaPlugin {
             }
         }
 
-        if (version.isNewerOrEqualTo(MCVersion.V1_17)) {
-            try {
-                Class.forName("io.papermc.paper.event.player.AsyncChatEvent");
-                getServer().getPluginManager().registerEvents(new PaperChatEvents(), this);
-            } catch (ClassNotFoundException ignore) {
-            }
+        if (version.isNewerOrEqualTo(MCVersion.V1_17) && paperChatEventAvailable) {
+            getServer().getPluginManager().registerEvents(new PaperChatEvents(), this);
         }
 
         RegisteredServiceProvider<Permission> rsp = getServer().getServicesManager().getRegistration(Permission.class);

@@ -27,11 +27,28 @@ import com.loohp.interactivechat.utils.CustomStringUtils;
 import org.simpleyaml.configuration.ConfigurationSection;
 
 import java.io.File;
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
 
 public class ConfigDataFixer {
 
     public static final String BASE_PLUGIN_VERSION = "4.1.1.8";
+
+    public static void updateProxy(Config config) {
+        if (!config.getConfiguration().contains("Settings.SignedChatFixesApplied")) {
+            List<String> commands = new ArrayList<>(config.getConfiguration().getStringList("Settings.CommandsToParse"));
+            if (!commands.contains("(?i)/w .*")) {
+                commands.add("(?i)/w .*");
+            }
+            if (!commands.contains("(?i)/whisper .*")) {
+                commands.add("(?i)/whisper .*");
+            }
+            config.getConfiguration().set("Settings.CommandsToParse", commands);
+            config.getConfiguration().set("Settings.SignedChatFixesApplied", true);
+            config.save();
+        }
+    }
 
     public static void update(Config config) {
         String versionString = config.getConfiguration().getString("ConfigVersion");
@@ -95,6 +112,35 @@ public class ConfigDataFixer {
             backup = true;
 
             config.getConfiguration().set("Settings.ChatListeningPlugins", null);
+        }
+
+        /*
+         * One-time migration to signed-chat-first defaults. This also upgrades
+         * existing installations that still carry the old defaults instead of
+         * requiring every administrator to edit their config manually. The marker
+         * preserves any later explicit choice to opt back into unsigned packets.
+         */
+        if (!config.getConfiguration().contains("Settings.SignedChatFixesApplied")) {
+            config.getConfiguration().set("Settings.ForceUnsignedChatPackets", false);
+            config.getConfiguration().set("Settings.ForceUnsignedChatCommandPackets", false);
+            config.getConfiguration().set("Settings.HideServerUnsignedStatus", false);
+            config.getConfiguration().set("Settings.UsePaperModernChatEvent", true);
+            if ("HIGH".equalsIgnoreCase(config.getConfiguration().getString("Settings.EventPriorities.Commands", "HIGH"))) {
+                config.getConfiguration().set("Settings.EventPriorities.Commands", "LOWEST");
+            }
+            if ("HIGH".equalsIgnoreCase(config.getConfiguration().getString("Settings.EventPriorities.Chat", "HIGH"))) {
+                config.getConfiguration().set("Settings.EventPriorities.Chat", "LOWEST");
+            }
+
+            List<String> commands = new ArrayList<>(config.getConfiguration().getStringList("Settings.CommandsToParse"));
+            if (!commands.contains("(?i)/w .*")) {
+                commands.add("(?i)/w .*");
+            }
+            if (!commands.contains("(?i)/whisper .*")) {
+                commands.add("(?i)/whisper .*");
+            }
+            config.getConfiguration().set("Settings.CommandsToParse", commands);
+            config.getConfiguration().set("Settings.SignedChatFixesApplied", true);
         }
 
         config.getConfiguration().set("ConfigVersion", InteractiveChat.plugin.getDescription().getVersion());

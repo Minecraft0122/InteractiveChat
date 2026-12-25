@@ -9,6 +9,16 @@ Shows your item in hand, inventory content and ender chest content with your fri
 
 More information (screenshots, commands, permissions) about the plugin can be found on the Spigot page linked above.
 
+## Supported Versions
+
+This fork only ships the `V26_1_2`, `V26_2`, `V26_3`, `V26_4` and `V26_4_1` NMS modules. The minimum supported Minecraft version is **26.1.2**; legacy version modules and their dependencies have been removed.
+
+### Signed chat
+
+On Minecraft 26.1.2+, InteractiveChat preserves the original signed message and applies interactive placeholders as unsigned decoration. `ForceUnsignedChatPackets` and `ForceUnsignedChatCommandPackets` are kept only as opt-in compatibility fallbacks and now default to `false`. On Paper, the modern `AsyncChatEvent` path is enabled by default and never rewrites the original message field.
+
+Private-message commands parsed out of the box include `/msg`, `/tell`, `/w`, `/whisper`, `/pm`, `/emsg` and `/r`. Existing configs are migrated once by the signed-chat compatibility fix; proxy configurations use `DEFAULT` to select the recommended early priority for the proxy platform.
+
 ## Built against Spigot, Bungeecord, Velocity
 Built against [Spigot's API](https://www.spigotmc.org/wiki/buildtools/) (required mc versions are listed on the spigot page above), [Bungeecord's API](https://github.com/SpigotMC/BungeeCord), and [Velocity's API](https://velocitypowered.com/), with support for the [Adventure Library](https://github.com/KyoriPowered/adventure) (Notably used by [Paper](https://papermc.io/) since Minecraft 1.16.5).
 Plugins built against Spigot usually also work with [Paper](https://papermc.io/) while plugins built against Bungeecord usually also works with [Waterfall](https://github.com/PaperMC/Waterfall).

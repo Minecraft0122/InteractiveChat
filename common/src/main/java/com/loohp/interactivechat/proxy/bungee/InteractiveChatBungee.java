@@ -27,6 +27,7 @@ import com.google.common.io.ByteArrayDataOutput;
 import com.google.common.io.ByteStreams;
 import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import com.loohp.interactivechat.config.Config;
+import com.loohp.interactivechat.datafixer.ConfigDataFixer;
 import com.loohp.interactivechat.objectholders.BuiltInPlaceholder;
 import com.loohp.interactivechat.objectholders.CustomPlaceholder;
 import com.loohp.interactivechat.objectholders.CustomPlaceholder.ClickEventAction;
@@ -204,7 +205,7 @@ public class InteractiveChatBungee extends Plugin implements Listener {
         proxyHandlePacketTypesType = ProxyHandlePacketTypes.fromStringList(config.getConfiguration().getStringList("Settings.HandlePacketType"));
         String chatEventPriorityString = config.getConfiguration().getString("Settings.ChatEventPriority").toUpperCase();
         if (chatEventPriorityString.equals("DEFAULT")) {
-            chatEventPriorityString = "HIGH";
+            chatEventPriorityString = "LOWEST";
         }
         for (Field field : EventPriority.class.getFields()) {
             if (field.getName().equals(chatEventPriorityString)) {
@@ -245,7 +246,7 @@ public class InteractiveChatBungee extends Plugin implements Listener {
             getDataFolder().mkdir();
         }
         try {
-            Config.loadConfig(CONFIG_ID, new File(getDataFolder(), "bungeeconfig.yml"), getResourceAsStream("config_proxy.yml"), getResourceAsStream("config_proxy.yml"), true);
+            Config.loadConfig(CONFIG_ID, new File(getDataFolder(), "bungeeconfig.yml"), getResourceAsStream("config_proxy.yml"), getResourceAsStream("config_proxy.yml"), true, config -> ConfigDataFixer.updateProxy(config), path -> true);
         } catch (IOException e) {
             e.printStackTrace();
             return;
@@ -775,13 +776,17 @@ public class InteractiveChatBungee extends Plugin implements Listener {
         Connection connection = event.getSender();
         if (connection instanceof ProxiedPlayer && !originalMessage.equals(event.getMessage()) ) {
             ProxiedPlayer player = (ProxiedPlayer) connection;
-            if (player.getPendingConnection().getVersion() >= Registry.MINECRAFT_1_19_1_PROTOCOL_VERSION) {
-                try {
-                    PluginMessageSendingBungee.forwardSignedChatEventChange(player, originalMessage, event.getMessage(), System.currentTimeMillis());
-                    TimeUnit.MILLISECONDS.sleep(100);
-                } catch (IOException | InterruptedException e) {
-                    e.printStackTrace();
-                }
+            try {
+                /*
+                 * Announce every proxy-side modification, not only signed chat ones.
+                 * The backend only accepts sender tags from an announced modification;
+                 * this also keeps the backend's input sanitization independent of the
+                 * client protocol version.
+                 */
+                PluginMessageSendingBungee.forwardSignedChatEventChange(player, originalMessage, event.getMessage(), System.currentTimeMillis());
+                TimeUnit.MILLISECONDS.sleep(100);
+            } catch (IOException | InterruptedException e) {
+                e.printStackTrace();
             }
         }
     }

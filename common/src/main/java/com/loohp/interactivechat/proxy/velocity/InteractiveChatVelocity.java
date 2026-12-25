@@ -28,6 +28,7 @@ import com.google.common.io.ByteStreams;
 import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import com.google.inject.Inject;
 import com.loohp.interactivechat.config.Config;
+import com.loohp.interactivechat.datafixer.ConfigDataFixer;
 import com.loohp.interactivechat.objectholders.BuiltInPlaceholder;
 import com.loohp.interactivechat.objectholders.CustomPlaceholder;
 import com.loohp.interactivechat.objectholders.CustomPlaceholder.ClickEventAction;
@@ -257,7 +258,7 @@ public class InteractiveChatVelocity {
             getDataFolder().mkdir();
         }
         try {
-            Config.loadConfig(CONFIG_ID, new File(getDataFolder(), "bungeeconfig.yml"), getClass().getClassLoader().getResourceAsStream("config_proxy.yml"), getClass().getClassLoader().getResourceAsStream("config_proxy.yml"), true);
+            Config.loadConfig(CONFIG_ID, new File(getDataFolder(), "bungeeconfig.yml"), getClass().getClassLoader().getResourceAsStream("config_proxy.yml"), getClass().getClassLoader().getResourceAsStream("config_proxy.yml"), true, config -> ConfigDataFixer.updateProxy(config), path -> true);
         } catch (IOException e) {
             e.printStackTrace();
             return;
@@ -414,11 +415,31 @@ public class InteractiveChatVelocity {
         proxyHandlePacketTypesType = ProxyHandlePacketTypes.fromStringList(config.getConfiguration().getStringList("Settings.HandlePacketType"));
         String chatEventPriorityString = config.getConfiguration().getString("Settings.ChatEventPriority").toUpperCase();
         short chatEventPriority = 0;
-        try {
-            chatEventPriority = Short.parseShort(chatEventPriorityString);
-        } catch (NumberFormatException e) {
-            if (!chatEventPriorityString.equals("DEFAULT")) {
-                chatEventPriority = (short) PostOrder.valueOf(chatEventPriorityString).ordinal();
+        if (chatEventPriorityString.equals("DEFAULT")) {
+            chatEventPriority = 32766;
+        } else {
+            try {
+                chatEventPriority = Short.parseShort(chatEventPriorityString);
+            } catch (NumberFormatException e) {
+                switch (PostOrder.valueOf(chatEventPriorityString)) {
+                    case FIRST:
+                        chatEventPriority = 32766;
+                        break;
+                    case EARLY:
+                        chatEventPriority = 16383;
+                        break;
+                    case LATE:
+                        chatEventPriority = -16384;
+                        break;
+                    case LAST:
+                        chatEventPriority = -32767;
+                        break;
+                    case NORMAL:
+                    case CUSTOM:
+                    default:
+                        chatEventPriority = 0;
+                        break;
+                }
             }
         }
         if (chatEventHandler != null) {
@@ -653,7 +674,12 @@ public class InteractiveChatVelocity {
         }
     }
 
-    @Subscribe(priority = Short.MAX_VALUE)
+    /*
+     * Velocity executes the numerically highest priority first.
+     * These listeners have to run after all other plugins, including the
+     * configurable filtering pass and third-party plugins.
+     */
+    @Subscribe(priority = Short.MIN_VALUE)
     public void onVelocityChatLast(PlayerChatEvent event) {
         String originalMessage = eventOriginalMessage.remove(event);
         if (originalMessage != null) {
@@ -691,7 +717,7 @@ public class InteractiveChatVelocity {
         });
     }
 
-    @Subscribe(priority = Short.MAX_VALUE)
+    @Subscribe(priority = Short.MIN_VALUE)
     public void onCommandExecuteLast(CommandExecuteEvent event) {
         String originalMessage = eventOriginalMessage.remove(event);
         if (originalMessage != null) {
@@ -717,7 +743,13 @@ public class InteractiveChatVelocity {
         CommandSource sender = event.getCommandSource();
         if (sender instanceof Player) {
             eventOriginalMessage.put(event, event.getCommand());
-            handleChat((Player) sender, event.getCommand(), event.getResult().isAllowed(), newMessage -> {
+            /*
+             * forwardToServer() is an allowed outcome in Velocity: it means the
+             * proxy leaves execution to the backend. It is not a denied command.
+             * Skipping our filter for it allowed sender tags to reach the backend.
+             */
+            boolean process = event.getResult().isAllowed() || event.getResult().isForwardToServer();
+            handleChat((Player) sender, event.getCommand(), process, newMessage -> {
                 try {
                     Field messageField = event.getClass().getDeclaredField("command");
                     messageField.setAccessible(true);
@@ -726,6 +758,14 @@ public class InteractiveChatVelocity {
                     e.printStackTrace();
                 }
             }, newMessage -> {
+                /*
+                 * A signed command must be forwarded with its original arguments.
+                 * The backend applies the announced modification after signature
+                 * verification (see forwardSignedChatEventChange).
+                 */
+                if (isUsingSignedChatPackets((Player) sender)) {
+                    return;
+                }
                 boolean forward = event.getResult().isForwardToServer();
                 CommandExecuteEvent.CommandResult result = forward ? CommandExecuteEvent.CommandResult.forwardToServer(newMessage) : CommandExecuteEvent.CommandResult.command(newMessage);
                 event.setResult(result);
@@ -850,13 +890,17 @@ public class InteractiveChatVelocity {
 
     private void completeHandleChat(Player player, String eventMessage, String newMessage, Consumer<String> setResult) {
         if (!eventMessage.equals(newMessage)) {
-            if (isUsingSignedChatPackets(player)) {
-                try {
-                    PluginMessageSendingVelocity.forwardSignedChatEventChange(player.getUniqueId(), eventMessage, newMessage, System.currentTimeMillis());
-                } catch (IOException e) {
-                    e.printStackTrace();
-                }
-            } else {
+            try {
+                /*
+                 * Announce every modification to the backend. Besides signed chat,
+                 * this gives the backend an authenticated record for unsigned
+                 * modifications so it never has to trust a sender tag in chat text.
+                 */
+                PluginMessageSendingVelocity.forwardSignedChatEventChange(player.getUniqueId(), eventMessage, newMessage, System.currentTimeMillis());
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+            if (!isUsingSignedChatPackets(player)) {
                 setResult.accept(newMessage);
             }
         }

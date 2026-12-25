@@ -28,7 +28,9 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.UUID;
 import java.util.function.Function;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class Registry {
@@ -53,6 +55,30 @@ public class Registry {
 
     public static String sanitizeSenderTags(String input) {
         return ID_SANITIZATION_PATTERN.matcher(input).replaceAll("");
+    }
+
+    /**
+     * Removes malformed tags and every sender tag that does not belong to the
+     * given player. Used for messages announced by a proxy so an older or
+     * misbehaving proxy cannot make the backend trust a forged player UUID.
+     */
+    public static String sanitizeSenderTags(String input, UUID allowedSender) {
+        if (allowedSender == null) {
+            return sanitizeSenderTags(input);
+        }
+        String allowed = allowedSender.toString();
+        Matcher matcher = ID_PATTERN.matcher(input);
+        StringBuilder output = new StringBuilder(input.length());
+        int last = 0;
+        while (matcher.find()) {
+            if (allowed.equalsIgnoreCase(matcher.group(2))) {
+                output.append(sanitizeSenderTags(input.substring(last, matcher.start())));
+                output.append(matcher.group());
+                last = matcher.end();
+            }
+        }
+        output.append(sanitizeSenderTags(input.substring(last)));
+        return output.toString();
     }
 
     public static final MentionTagConverter MENTION_TAG_CONVERTER = new MentionTagConverter("<IC^%s>");

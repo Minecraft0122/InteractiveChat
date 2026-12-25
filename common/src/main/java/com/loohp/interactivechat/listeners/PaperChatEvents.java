@@ -23,14 +23,12 @@ package com.loohp.interactivechat.listeners;
 import com.loohp.interactivechat.InteractiveChat;
 import com.loohp.interactivechat.utils.InteractiveChatComponentSerializer;
 import com.loohp.interactivechat.utils.NativeAdventureConverter;
-import io.papermc.paper.event.player.AbstractChatEvent;
 import io.papermc.paper.event.player.AsyncChatEvent;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.AsyncPlayerChatEvent;
 
-import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.Arrays;
@@ -40,7 +38,6 @@ public class PaperChatEvents implements Listener {
 
     private static Method getMessageMethod;
     private static Method setMessageMethod;
-    private static Field originalMessageField;
 
     static {
         try {
@@ -49,7 +46,6 @@ public class PaperChatEvents implements Listener {
             getMessageMethod = Arrays.stream(methods).filter(each -> each.getName().equals("message") && each.getParameterCount() == 0).findFirst().get();
             //noinspection OptionalGetWithoutIsPresent
             setMessageMethod = Arrays.stream(methods).filter(each -> each.getName().equals("message") && each.getParameterCount() == 1).findFirst().get();
-            originalMessageField = AbstractChatEvent.class.getDeclaredField("originalMessage");
         } catch (Throwable e) {
             e.printStackTrace();
         }
@@ -57,7 +53,9 @@ public class PaperChatEvents implements Listener {
 
     @EventHandler(priority = EventPriority.LOWEST)
     public void onPaperChatLowest(AsyncChatEvent event) {
-        checkSignedModificationsFromProxy(event);
+        if (InteractiveChat.usePaperModernChatEvent) {
+            checkSignedModificationsFromProxy(event);
+        }
         if (InteractiveChat.usePaperModernChatEvent && InteractiveChat.chatEventPriority.equals(EventPriority.LOWEST)) {
             checkChat(event);
         }
@@ -100,14 +98,24 @@ public class PaperChatEvents implements Listener {
 
     public static void checkSignedModificationsFromProxy(AsyncChatEvent event) {
         AsyncPlayerChatEvent bukkitChatEvent = toBukkitChatEvent(event);
+        String before = bukkitChatEvent.getMessage();
         ChatEvents.checkSignedModificationsFromProxy(bukkitChatEvent);
-        applyBukkitChatEvent(event, bukkitChatEvent);
+        if (!before.equals(bukkitChatEvent.getMessage())) {
+            applyBukkitChatEvent(event, bukkitChatEvent);
+        } else if (bukkitChatEvent.isCancelled()) {
+            event.setCancelled(true);
+        }
     }
 
     public static void checkChat(AsyncChatEvent event) {
         AsyncPlayerChatEvent bukkitChatEvent = toBukkitChatEvent(event);
+        String before = bukkitChatEvent.getMessage();
         ChatEvents.checkChat(bukkitChatEvent);
-        applyBukkitChatEvent(event, bukkitChatEvent);
+        if (!before.equals(bukkitChatEvent.getMessage())) {
+            applyBukkitChatEvent(event, bukkitChatEvent);
+        } else if (bukkitChatEvent.isCancelled()) {
+            event.setCancelled(true);
+        }
     }
 
     public static AsyncPlayerChatEvent toBukkitChatEvent(AsyncChatEvent event) {
@@ -131,11 +139,14 @@ public class PaperChatEvents implements Listener {
 
     public static void setMessage(AsyncChatEvent event, Object component) {
         try {
+            /*
+             * AsyncChatEvent#originalMessage() must keep returning the signed
+             * content. Paper turns a changed message() into unsigned decoration
+             * on top of the original, still-signed PlayerChatMessage. Mutating
+             * originalMessage via reflection defeats that guarantee and breaks
+             * third-party signed-chat integrations.
+             */
             setMessageMethod.invoke(event, component);
-            if (InteractiveChat.paperChatEventEditOriginalMessageField) {
-                originalMessageField.setAccessible(true);
-                originalMessageField.set(event, component);
-            }
         } catch (IllegalAccessException | InvocationTargetException e) {
             throw new RuntimeException(e);
         }

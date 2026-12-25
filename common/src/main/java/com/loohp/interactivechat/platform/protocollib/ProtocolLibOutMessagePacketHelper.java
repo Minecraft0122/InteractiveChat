@@ -179,6 +179,8 @@ public class ProtocolLibOutMessagePacketHelper {
                 String json = legacyRGB ? InteractiveChatComponentSerializer.legacyGson().serialize(component) : InteractiveChatComponentSerializer.gson().serialize(component);
                 boolean longerThanMaxLength = InteractiveChat.sendOriginalIfTooLong && json.length() > InteractiveChat.packetStringMaxLength;
                 if (InteractiveChat.version.isNewerOrEqualTo(MCVersion.V1_19_3)) {
+                    // On 1.19.3+ this field is the player-chat unsigned content. Writing here
+                    // decorates the signed message without touching its signed body or signature.
                     if (sender != null) {
                         packet.getUUIDs().write(0, sender);
                     }

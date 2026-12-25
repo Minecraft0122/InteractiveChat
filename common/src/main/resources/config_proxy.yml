@@ -2,6 +2,8 @@
 ConfigVersion: "${project.version}"
 
 Settings:
+  #Internal migration marker. Leave this at true.
+  SignedChatFixesApplied: true
   #Make sure this setting is the same on all servers in your network
   UseAccurateSenderParser: true
 
@@ -31,14 +33,13 @@ Settings:
     - "(?i)/pm .*"
     - "(?i)/tell .*"
     - "(?i)/r .*"
+    - "(?i)/w .*"
+    - "(?i)/whisper .*"
 
   #You might want to adjust this option if you have other plugins listening to the chat
   #And it is interfering with InteractiveChat's placeholders
-  #Valid options are
-  #.
-  #For bungeecord:
-  #LOWEST, LOW, NORMAL, HIGH/DEFAULT, HIGHEST
-  #.
-  #For Velocity:
-  #DEFAULT (0) or any number between -32768 to 32767 (Lower is called earlier)
+  #For Velocity (numerically higher is called earlier):
+  #DEFAULT (FIRST) or any number between -32768 and 32767
+  #For BungeeCord:
+  #DEFAULT (LOWEST) or LOWEST, LOW, NORMAL, HIGH, HIGHEST
   ChatEventPriority: DEFAULT

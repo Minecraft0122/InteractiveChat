@@ -75,7 +75,12 @@ public enum MCVersion {
     V1_8("1.8", "1_8_R1", 0),
     UNSUPPORTED("Unsupported", null, -1);
 
-    public static final MCVersion MINIMUM_SUPPORTED_VERSION = V1_8;
+    /**
+     * This fork only ships NMS providers for Minecraft 26.1.2 and newer.
+     * Older enum constants are kept as historical version thresholds for
+     * shared compatibility checks, but they are never treated as supported.
+     */
+    public static final MCVersion MINIMUM_SUPPORTED_VERSION = V26_1_2;
 
     private static final MCVersion[] SUPPORTED_VALUES = Arrays.stream(values()).filter(v -> v.isSupported()).toArray(MCVersion[]::new);
 

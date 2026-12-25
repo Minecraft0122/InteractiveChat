@@ -121,6 +121,12 @@
             <scope>provided</scope>
         </dependency>
         <dependency>
+            <groupId>dev.folia</groupId>
+            <artifactId>folia-api</artifactId>
+            <version>26.3.build.31-stable</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
             <groupId>org.bukkit</groupId>
             <artifactId>craftbukkit</artifactId>
             <version>26.3-R0.1-SNAPSHOT</version>

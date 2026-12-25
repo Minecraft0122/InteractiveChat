@@ -1,0 +1,75 @@
+name: Build Folia 26.3 plugin
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - fix/folia-26.3-build
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+          cache-dependency-path: "**/pom.xml"
+
+      - name: Prepare Folia 26.3 server classes
+        env:
+          FOLIA_URL: https://fill-data.papermc.io/v1/objects/c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e/folia-26.3-31.jar
+          FOLIA_SHA256: c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e
+        run: |
+          set -euo pipefail
+          mkdir -p .ci
+          curl -fsSL --retry 5 --retry-all-errors -o .ci/folia-26.3.jar "$FOLIA_URL"
+          echo "$FOLIA_SHA256  .ci/folia-26.3.jar" | sha256sum -c -
+          python3 .github/scripts/prepare_folia_server.py .ci/folia-26.3.jar .ci/folia .ci/craftbukkit-pom.xml 26.3 | tee .ci/server-info.txt
+          SERVER_JAR=$(sed -n 's/^Selected server jar: //p' .ci/server-info.txt)
+          test -f "$SERVER_JAR"
+          mvn -B -ntp install:install-file "-Dfile=$SERVER_JAR" "-DpomFile=.ci/craftbukkit-pom.xml"
+
+      - name: Build 26.3 module
+        run: mvn -B -ntp -pl V26_3 -am -DskipTests install
+
+      - name: Build interactive chat plugin
+        run: |
+          set -euo pipefail
+          JAR=V26_3/target/InteractiveChat-V26_3-2026.1.4.0.jar
+          test -f "$JAR"
+          # The Folia artifact only needs V26_3 at runtime. Install it under the
+          # other provider coordinates as placeholders so common's existing POM
+          # can be shaded without downloading unrelated Minecraft SDKs.
+          for module in V26_1_2 V26_2 V26_4 V26_4_1; do
+            mvn -B -ntp install:install-file "-Dfile=$JAR" "-DgroupId=com.loohp" "-DartifactId=InteractiveChat-$module" "-Dversion=2026.1.4.0" "-Dpackaging=jar" "-DgeneratePom=true"
+          done
+          mvn -B -ntp -pl common -DskipTests package
+
+      - name: Verify plugin contents
+        run: |
+          set -euo pipefail
+          JAR=common/target/InteractiveChat-2026.1.4.0.jar
+          test -f "$JAR"
+          jar tf "$JAR" | grep -q 'com/loohp/interactivechat/nms/V26_3.class'
+          javap -classpath "$JAR" com.loohp.interactivechat.nms.V26_3 >/dev/null
+          ls -lh "$JAR"
+          sha256sum "$JAR" | tee .ci/plugin.sha256
+
+      - name: Upload plugin
+        uses: actions/upload-artifact@v4
+        with:
+          name: InteractiveChat-26.3-Folia
+          path: |
+            common/target/InteractiveChat-2026.1.4.0.jar
+            .ci/plugin.sha256
+          if-no-files-found: error

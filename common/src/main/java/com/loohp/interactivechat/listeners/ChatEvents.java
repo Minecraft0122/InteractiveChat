@@ -107,7 +107,12 @@ public class ChatEvents implements Listener {
 
     @EventHandler(priority = EventPriority.LOWEST)
     public void onChatLowest(AsyncPlayerChatEvent event) {
-        checkSignedModificationsFromProxy(event);
+        // On Paper the modern AsyncChatEvent is the single input boundary.
+        // Processing this legacy compatibility event as well would consume the
+        // proxy modification record and sanitize the already-decorated message.
+        if (!InteractiveChat.usePaperModernChatEvent) {
+            checkSignedModificationsFromProxy(event);
+        }
         if (!InteractiveChat.usePaperModernChatEvent && InteractiveChat.chatEventPriority.equals(EventPriority.LOWEST)) {
             checkChat(event);
         }
@@ -169,21 +174,33 @@ public class ChatEvents implements Listener {
                             itr.remove();
                             continue;
                         }
-                        if (modificationData.getOriginalMessage().equals(originalMessage)) {
+                        /*
+                         * Signed messages are forwarded unchanged and replaced by the proxy
+                         * modification here (after the signature has been verified).
+                         * Older clients receive the already-modified text directly from the
+                         * proxy, so match the modified form as well. In both cases the exact
+                         * message must have been announced by the proxy for this player.
+                         */
+                        if (modificationData.getOriginalMessage().equals(originalMessage) || modificationData.getModifiedMessage().equals(originalMessage)) {
                             itr.remove();
-                            return modificationData.getModifiedMessage();
+                            // The proxy may only speak for this player. Keep its own sender
+                            // tags, but never accept a tag naming a different player even
+                            // when it arrives through an announced modification.
+                            return Registry.sanitizeSenderTags(modificationData.getModifiedMessage(), uuid);
                         }
                     }
                 }
             }
         }
-        return originalMessage;
+        /*
+         * Never trust sender tags typed by a player. The proxy announces legitimate
+         * modifications explicitly through the message above; anything else arriving
+         * at this untrusted input boundary is sanitized, even in proxy mode.
+         */
+        return Registry.sanitizeSenderTags(originalMessage);
     }
 
     public static void checkChat(AsyncPlayerChatEvent event) {
-        if (!InteractiveChat.bungeecordMode) {
-            event.setMessage(Registry.sanitizeSenderTags(event.getMessage()));
-        }
         translateAltColorCode(event);
 
         String processedMessage = checkMention(event);
@@ -193,9 +210,6 @@ public class ChatEvents implements Listener {
     }
 
     public static void checkCommand(PlayerCommandPreprocessEvent event) {
-        if (!InteractiveChat.bungeecordMode) {
-            event.setMessage(Registry.sanitizeSenderTags(event.getMessage()));
-        }
         boolean flag = true;
         String command = event.getMessage();
         for (String parsecommand : InteractiveChat.commandList) {

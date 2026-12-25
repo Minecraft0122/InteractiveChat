@@ -57,12 +57,16 @@ Settings:
   Bungeecord: false
   UseAccurateSenderParser: true
   TagEveryIdentifiableMessage: false
-  #These option is only effective on Minecraft 1.19.1+
-  ForceUnsignedChatPackets: true
-  ForceUnsignedChatCommandPackets: true
-  #This option is only effective on Minecraft 1.19.1+
-  #If this is true then ForceUnsignedChatPackets & ForceUnsignedChatCommandPackets should also be true
-  HideServerUnsignedStatus: true
+  #Minecraft 26.1.2+ signed chat is preserved by default. InteractiveChat only
+  #adds unsigned decoration, leaving the signed content and signature untouched.
+  #Set these to true only as a last-resort compatibility fallback: they re-dispatch
+  #chat/commands as unsigned and therefore lose the player's original signature.
+  ForceUnsignedChatPackets: false
+  ForceUnsignedChatCommandPackets: false
+  #This option is only useful together with the forced-unsigned fallbacks above.
+  HideServerUnsignedStatus: false
+  #Internal migration marker. Leave this at true.
+  SignedChatFixesApplied: true
   #Enable this if your players are getting kicked for spamming when they are not spamming
   SkipDetectSpamRateWhenDispatchingUnsignedPackets: false
   #In which packets should InteractiveChat listen to and modify
@@ -82,18 +86,16 @@ Settings:
   #Valid options are
   #LOWEST, LOW, NORMAL, HIGH, HIGHEST, MONITOR
   EventPriorities:
-    #Defaults to HIGH
-    Commands: HIGH
-    #Defaults to HIGH
-    Chat: HIGH
+    #Defaults to LOWEST so placeholders are handled before other chat plugins
+    Commands: LOWEST
+    #Defaults to LOWEST so placeholders are handled before other chat plugins
+    Chat: LOWEST
     #Defaults to HIGH
     Preview: HIGH
-  #Do NOT set this to true unless you know what you are doing
-  #Does not do anything on or below 1.16.5
-  #Using PaperMC does NOT mean you need to set this to true
-  UsePaperModernChatEvent: false
-  #Only used if UsePaperModernChatEvent is true
-  PaperChatEventEditOriginalMessageField: true
+  #Paper's AsyncChatEvent is used automatically when available so message
+  #modifications become unsigned decoration of the signed message. Keep this
+  #enabled on Paper; it is ignored on servers without Paper's chat event.
+  UsePaperModernChatEvent: true
   FormattingTags:
     #Allow the use of "[color=#123456]" RGB tags (1.16+)
     AllowRGBTags: true
@@ -130,6 +132,8 @@ Settings:
     - "(?i)/pm .*"
     - "(?i)/tell .*"
     - "(?i)/r .*"
+    - "(?i)/w .*"
+    - "(?i)/whisper .*"
   #A list of chat messages to ignore
   #This list is in REGEX, so you can do some more advanced matches.
   MessagesToIgnore:
