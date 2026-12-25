@@ -580,7 +580,9 @@ public class InteractiveChat extends JavaPlugin {
         }
 
         RegisteredServiceProvider<Permission> rsp = getServer().getServicesManager().getRegistration(Permission.class);
-        perms = rsp.getProvider();
+        if (rsp != null) {
+            perms = rsp.getProvider();
+        }
 
         if (isPluginEnabled("CMI", false)) {
             getServer().getConsoleSender().sendMessage(ChatColor.AQUA + "[InteractiveChat] InteractiveChat has hooked into CMI!");

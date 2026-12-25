@@ -83,7 +83,6 @@ jobs:
           cp .ci/folia-26.3.jar .ci/server/folia.jar
           cp common/target/InteractiveChat-2026.1.4.0.jar .ci/server/plugins/
           gh release download --repo PlaceholderAPI/PlaceholderAPI --pattern '*.jar' --dir .ci/server/plugins --clobber
-          gh release download --repo MilkBowl/Vault --pattern '*.jar' --dir .ci/server/plugins --clobber
           gh release download --repo dmulloy2/ProtocolLib --pattern '*.jar' --dir .ci/server/plugins --clobber
           echo 'eula=true' > .ci/server/eula.txt
           printf 'online-mode=false\nspawn-protection=0\nlevel-type=flat\n' > .ci/server/server.properties

@@ -27,7 +27,8 @@ softdepend:
   - ExcellentEnchants
   - ProtocolLib
   - CraftEngine
-depend: [PlaceholderAPI, Vault]
+  - Vault
+depend: [PlaceholderAPI]
 prefix: InteractiveChat
 
 commands:

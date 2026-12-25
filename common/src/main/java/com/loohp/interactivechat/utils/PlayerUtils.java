@@ -110,7 +110,16 @@ public class PlayerUtils implements Listener {
                     map = PERMISSION_CACHE.get(uuid);
                 }
                 PermissionCache cachedResult = map.get(permission);
-                boolean result = cachedResult != null ? cachedResult.getValue() : InteractiveChat.perms.playerHas(Bukkit.getWorlds().get(0).getName(), Bukkit.getOfflinePlayer(uuid), permission);
+                boolean result;
+                if (cachedResult != null) {
+                    result = cachedResult.getValue();
+                } else if (InteractiveChat.perms != null) {
+                    result = InteractiveChat.perms.playerHas(Bukkit.getWorlds().get(0).getName(), Bukkit.getOfflinePlayer(uuid), permission);
+                } else {
+                    // Vault is optional on Folia (the official Vault build is not marked
+                    // Folia-supported). Without a permission provider, use the caller's default.
+                    result = def;
+                }
                 future.complete(result);
                 if (cachedResult == null) {
                     map.put(permission, new PermissionCache(result, System.currentTimeMillis()));
