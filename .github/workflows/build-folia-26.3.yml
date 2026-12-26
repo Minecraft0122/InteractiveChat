@@ -2,9 +2,6 @@ name: Build Folia 26.3 plugin
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - fix/folia-26.3-build
 
 permissions:
   contents: read
