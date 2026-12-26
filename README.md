@@ -29,7 +29,7 @@ Plugins built against Spigot usually also work with [Paper](https://papermc.io/)
 
 ## Building for Folia 26.3
 
-Run the `Build Folia 26.3 plugin` GitHub Actions workflow to download Folia 26.3-31, compile the `V26_3` module against that server's classes, package the plugin, and upload the `InteractiveChat-26.3-Folia` artifact. The workflow also starts Folia 26.3 with the built jar and asserts that InteractiveChat enables successfully.
+Run the `Build Folia 26.3 plugin` GitHub Actions workflow to download Folia 26.3-31, compile the `V26_3` module against that server's classes, package the plugin, and upload the `InteractiveChat-26.3-Folia` artifact. The workflow starts Folia 26.3 with the built jar, asserts that InteractiveChat enables successfully, runs `/ic reload` and `/ic list`, checks clean shutdown, and verifies that a registered Vault Permission service is detected through the classloader-safe lookup.
 
 ## Maven
 ```html
