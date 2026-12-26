@@ -20,10 +20,7 @@
 
 package com.loohp.interactivechat.main;
 
-import com.loohp.interactivechat.updater.Version;
 import com.loohp.interactivechat.utils.FileUtils;
-import com.loohp.interactivechat.utils.HTTPRequestUtils;
-import org.json.simple.JSONObject;
 import org.simpleyaml.configuration.ConfigurationSection;
 import org.simpleyaml.configuration.file.YamlFile;
 
@@ -77,18 +74,15 @@ public class GUIMain {
             messageLabel.setHorizontalAlignment(SwingConstants.CENTER);
 
             main: while (true) {
-                int input = JOptionPane.showOptionDialog(null, messageLabel, title, JOptionPane.DEFAULT_OPTION, JOptionPane.INFORMATION_MESSAGE, icon, new Object[] {"Check for Updates", "Validate Plugin Configs", "Generate Default Configs", "Visit Links"}, null);
+                int input = JOptionPane.showOptionDialog(null, messageLabel, title, JOptionPane.DEFAULT_OPTION, JOptionPane.INFORMATION_MESSAGE, icon, new Object[] {"Validate Plugin Configs", "Generate Default Configs", "Visit Links"}, null);
                 switch (input) {
                     case 0:
-                        checkForUpdates(title, icon, version);
-                        break;
-                    case 1:
                         validConfigs(title, icon);
                         break;
-                    case 2:
+                    case 1:
                         generateDefaultConfigs(title, icon);
                         break;
-                    case 3:
+                    case 2:
                         visitLinks(title, icon);
                         break;
                     default:
@@ -123,33 +117,6 @@ public class GUIMain {
                 case 3:
                     dt.browse(new URI("https://ci.loohpjames.com"));
                     break;
-            }
-        }
-    }
-
-    protected static void checkForUpdates(String title, Icon icon, String localPluginVersion) throws URISyntaxException, IOException {
-        JSONObject response = (JSONObject) HTTPRequestUtils.getJSONResponse("https://api.loohpjames.com/spigot/data").get("InteractiveChat");
-        String spigotPluginVersion = (String) ((JSONObject) response.get("latestversion")).get("release");
-        String devBuildVersion = (String) ((JSONObject) response.get("latestversion")).get("devbuild");
-        int spigotPluginId = (int) (long) ((JSONObject) response.get("spigotmc")).get("pluginid");
-        int posOfThirdDot = localPluginVersion.indexOf(".", localPluginVersion.indexOf(".", localPluginVersion.indexOf(".") + 1) + 1);
-        Version currentDevBuild = new Version(localPluginVersion);
-        Version currentRelease = new Version(localPluginVersion.substring(0, posOfThirdDot >= 0 ? posOfThirdDot : localPluginVersion.length()));
-        Version spigotmc = new Version(spigotPluginVersion);
-        Version devBuild = new Version(devBuildVersion);
-        int input;
-        if (currentRelease.compareTo(spigotmc) < 0) { //update
-            input = JOptionPane.showOptionDialog(null, createLabel("There is a new version available! (" + currentDevBuild + ")\nLocal version: " + localPluginVersion, 15), title, JOptionPane.DEFAULT_OPTION, JOptionPane.INFORMATION_MESSAGE, icon, new Object[] {"OK", "Download Link"}, null);
-        } else if (currentDevBuild.compareTo(devBuild) < 0) { //dev build update
-            input = JOptionPane.showOptionDialog(null, createLabel("There is a new DEV build available! (" + currentDevBuild + ")\nLocal version: " + localPluginVersion, 15), title, JOptionPane.DEFAULT_OPTION, JOptionPane.INFORMATION_MESSAGE, icon, new Object[] {"OK", "Download Link"}, null);
-        } else { //latest
-            JOptionPane.showMessageDialog(null, createLabel("You are already running the latest version! (" + localPluginVersion + ")", 15), title, JOptionPane.INFORMATION_MESSAGE, icon);
-            input = 0;
-        }
-        if (input == 1) {
-            if (Desktop.isDesktopSupported()) {
-                Desktop dt = Desktop.getDesktop();
-                dt.browse(new URI("https://ci.loohpjames.com/job/InteractiveChat/"));
             }
         }
     }

@@ -20,10 +20,7 @@
 
 package com.loohp.interactivechat.main;
 
-import com.loohp.interactivechat.updater.Version;
 import com.loohp.interactivechat.utils.FileUtils;
-import com.loohp.interactivechat.utils.HTTPRequestUtils;
-import org.json.simple.JSONObject;
 import org.simpleyaml.configuration.ConfigurationSection;
 import org.simpleyaml.configuration.file.YamlFile;
 
@@ -31,7 +28,6 @@ import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStreamReader;
-import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.util.LinkedHashMap;
 import java.util.LinkedList;
@@ -65,17 +61,14 @@ public class CMLMain {
                 System.out.println();
                 System.out.println("Select one of the tools by typing in their corresponding number");
 
-                System.out.println("1. Check for Updates   2. Validate Plugin Configs   3.Generate Default Configs   4. Exit");
+                System.out.println("1. Validate Plugin Configs   2. Generate Default Configs   3. Exit");
 
                 String input = IN.readLine();
                 switch (input) {
                     case "1":
-                        checkForUpdates(version);
-                        break;
-                    case "2":
                         validConfigs();
                         break;
-                    case "3":
+                    case "2":
                         generateDefaultConfigs();
                         break;
                     default:
@@ -85,28 +78,6 @@ public class CMLMain {
         } catch (Throwable e) {
             System.err.println("An error occurred!");
             e.printStackTrace();
-        }
-    }
-
-    protected static void checkForUpdates(String localPluginVersion) throws URISyntaxException, IOException {
-        JSONObject response = (JSONObject) HTTPRequestUtils.getJSONResponse("https://api.loohpjames.com/spigot/data").get("InteractiveChat");
-        String spigotPluginVersion = (String) ((JSONObject) response.get("latestversion")).get("release");
-        String devBuildVersion = (String) ((JSONObject) response.get("latestversion")).get("devbuild");
-        int spigotPluginId = (int) (long) ((JSONObject) response.get("spigotmc")).get("pluginid");
-        int posOfThirdDot = localPluginVersion.indexOf(".", localPluginVersion.indexOf(".", localPluginVersion.indexOf(".") + 1) + 1);
-        Version currentDevBuild = new Version(localPluginVersion);
-        Version currentRelease = new Version(localPluginVersion.substring(0, posOfThirdDot >= 0 ? posOfThirdDot : localPluginVersion.length()));
-        Version spigotmc = new Version(spigotPluginVersion);
-        Version devBuild = new Version(devBuildVersion);
-        int input;
-        if (currentRelease.compareTo(spigotmc) < 0) { //update
-            System.out.println("There is a new version available! (" + currentDevBuild + ")\nLocal version: " + localPluginVersion + "");
-            System.out.println("You can download a new build at: https://ci.loohpjames.com/job/InteractiveChat/");
-        } else if (currentDevBuild.compareTo(devBuild) < 0) { //dev build update
-            System.out.println("There is a new DEV build available! (" + currentDevBuild + ")\nLocal version: " + localPluginVersion);
-            System.out.println("You can download a new build at: https://ci.loohpjames.com/job/InteractiveChat/");
-        } else { //latest
-            System.out.println("You are already running the latest version! (" + localPluginVersion + ")");
         }
     }
 

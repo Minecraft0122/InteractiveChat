@@ -52,8 +52,6 @@ import com.loohp.interactivechat.listeners.packet.listeners.ClientSettingPacket;
 import com.loohp.interactivechat.listeners.packet.listeners.OutTabCompletePacket;
 import com.loohp.interactivechat.listeners.packet.listeners.OutMessagePacket;
 import com.loohp.interactivechat.listeners.packet.listeners.RedispatchSignedPacket;
-import com.loohp.interactivechat.metrics.Charts;
-import com.loohp.interactivechat.metrics.Metrics;
 import com.loohp.interactivechat.modules.MentionDisplay;
 import com.loohp.interactivechat.modules.PlayernameDisplay;
 import com.loohp.interactivechat.modules.ProcessExternalMessage;
@@ -71,7 +69,6 @@ import com.loohp.interactivechat.objectholders.ValuePairs;
 import com.loohp.interactivechat.placeholderapi.Placeholders;
 import com.loohp.interactivechat.platform.ProtocolPlatform;
 import com.loohp.interactivechat.platform.protocollib.ProtocolLibPlatform;
-import com.loohp.interactivechat.updater.Updater;
 import com.loohp.interactivechat.utils.InteractiveChatComponentSerializer;
 import com.loohp.interactivechat.utils.InventoryUtils;
 import com.loohp.interactivechat.utils.MCVersion;
@@ -121,8 +118,6 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 public class InteractiveChat extends JavaPlugin {
-
-    public static final int BSTATS_PLUGIN_ID = 6747;
 
     public static InteractiveChat plugin = null;
 
@@ -319,7 +314,6 @@ public class InteractiveChat extends JavaPlugin {
 
     public static boolean filterUselessColorCodes = true;
 
-    public static boolean updaterEnabled = true;
     public static boolean cancelledMessage = true;
 
     public static boolean useCustomPlaceholderPermissions = false;
@@ -437,8 +431,6 @@ public class InteractiveChat extends JavaPlugin {
         externalProcessor = new ProcessExternalMessage();
 
         getServer().getPluginManager().registerEvents(new Debug(), this);
-
-        Metrics metrics = new Metrics(this, BSTATS_PLUGIN_ID);
 
         exactMinecraftVersion = Bukkit.getVersion().substring(Bukkit.getVersion().indexOf("(") + 5, Bukkit.getVersion().indexOf(")"));
         version = MCVersion.resolve();
@@ -697,12 +689,6 @@ public class InteractiveChat extends JavaPlugin {
 
         PlayernameDisplay.setup();
         MentionDisplay.setup();
-
-        Charts.setup(metrics);
-
-        if (updaterEnabled) {
-            getServer().getPluginManager().registerEvents(new Updater(), this);
-        }
 
         playerDataManager = new PlayerDataManager(this, database);
         nicknameManager = new NicknameManager(uuid -> InteractiveChatAPI.getNicknames(uuid), () -> InteractiveChatAPI.getOnlineICPlayers().stream().filter(each -> each.isLocal()).map(each -> each.getUniqueId()).collect(Collectors.toSet()), 5000, (uuid, nicknames) -> {

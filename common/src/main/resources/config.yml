@@ -2,7 +2,8 @@
 ConfigVersion: "${project.version}"
 
 Options:
-  Updater: true
+  #This build is fully offline. Update checks, metrics reporting and remote downloads are disabled.
+  RemoteFeaturesRemoved: true
   ShowCancelledNotice: true
   ExtraProxiedPacketProcessingDelay: 0
   PluginMessagePacketVerbose: false

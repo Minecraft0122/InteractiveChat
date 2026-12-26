@@ -377,7 +377,6 @@ public class ConfigManager {
         InteractiveChat.mentionBossBarDuration = (int) Math.round(ConfigManager.getConfig().getDouble("Chat.MentionBossBar.Duration") * 20);
         InteractiveChat.mentionBossBarRemoveDelay = (int) Math.round(ConfigManager.getConfig().getDouble("Chat.MentionBossBar.RemoveDelay") * 20);
 
-        InteractiveChat.updaterEnabled = getConfig().getBoolean("Options.Updater");
         InteractiveChat.cancelledMessage = getConfig().getBoolean("Options.ShowCancelledNotice");
 
         InteractiveChat.clickableCommands = getConfig().getBoolean("Commands.Enabled");

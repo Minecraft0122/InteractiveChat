@@ -36,8 +36,6 @@ import com.loohp.interactivechat.objectholders.CustomPlaceholder.CustomPlacehold
 import com.loohp.interactivechat.objectholders.CustomPlaceholder.CustomPlaceholderReplaceText;
 import com.loohp.interactivechat.objectholders.CustomPlaceholder.ParsePlayer;
 import com.loohp.interactivechat.objectholders.ICPlaceholder;
-import com.loohp.interactivechat.proxy.bungee.metrics.Charts;
-import com.loohp.interactivechat.proxy.bungee.metrics.Metrics;
 import com.loohp.interactivechat.proxy.objectholders.BackendInteractiveChatData;
 import com.loohp.interactivechat.proxy.objectholders.ChatPacketType;
 import com.loohp.interactivechat.proxy.objectholders.ForwardedMessageData;
@@ -122,13 +120,11 @@ import java.util.stream.Collectors;
 
 public class InteractiveChatBungee extends Plugin implements Listener {
 
-    public static final int BSTATS_PLUGIN_ID = 8839;
     public static final String CONFIG_ID = "config";
     private static final Map<Integer, byte[][]> incoming;
     private static final Map<Integer, Boolean> permissionChecks = new ConcurrentHashMap<>();
     public static boolean viaVersionHook = false;
     public static InteractiveChatBungee plugin;
-    public static Metrics metrics;
     public static AtomicLong pluginMessagesCounter = new AtomicLong(0);
     public static List<String> parseCommands = new ArrayList<>();
     public static Map<String, List<ICPlaceholder>> placeholderList = new HashMap<>();
@@ -264,9 +260,6 @@ public class InteractiveChatBungee extends Plugin implements Listener {
         }
 
         ProxyServer.getInstance().getLogger().info(ChatColor.GREEN + "[InteractiveChat] Registered Plugin Messaging Channels!");
-
-        metrics = new Metrics(plugin, BSTATS_PLUGIN_ID);
-        Charts.setup(metrics);
 
         playerCooldownManager = new ProxyPlayerCooldownManager(placeholderList.values().stream().flatMap(each -> each.stream()).distinct().collect(Collectors.toList()));
 

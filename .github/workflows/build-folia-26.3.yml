@@ -62,6 +62,40 @@ jobs:
           test -f "$JAR"
           jar tf "$JAR" | grep -q 'com/loohp/interactivechat/nms/V26_3.class'
           javap -classpath "$JAR" com.loohp.interactivechat.nms.V26_3 >/dev/null
+          python3 - "$JAR" <<'PY'
+          import sys
+          import zipfile
+
+          jar = sys.argv[1]
+          forbidden_entries = (
+              "com/loohp/interactivechat/updater/Updater.class",
+              "com/loohp/interactivechat/utils/HTTPRequestUtils.class",
+              "com/loohp/interactivechat/metrics/Metrics.class",
+              "com/loohp/interactivechat/proxy/bungee/metrics/Metrics.class",
+              "com/loohp/interactivechat/proxy/velocity/metrics/Metrics.class",
+          )
+          forbidden_markers = (
+              b"api.loohpjames.com",
+              b"bStats.org",
+              b"bstats.org",
+              b"launchermeta.mojang.com",
+              b"resources.download.minecraft.net",
+              b"sessionserver.mojang.com",
+          )
+          with zipfile.ZipFile(jar) as archive:
+              names = set(archive.namelist())
+              for entry in forbidden_entries:
+                  if entry in names:
+                      raise SystemExit(f"remote feature class still present: {entry}")
+              for name in names:
+                  if not name.endswith(".class"):
+                      continue
+                  data = archive.read(name)
+                  for marker in forbidden_markers:
+                      if marker in data:
+                          raise SystemExit(f"remote endpoint still present in {name}: {marker!r}")
+          print("No updater, metrics or remote endpoint classes found")
+          PY
           ls -lh "$JAR"
           sha256sum "$JAR" | tee .ci/plugin.sha256
 
@@ -131,10 +165,12 @@ jobs:
             exit 1
           fi
           grep -q 'InteractiveChat has been Enabled!' folia-smoke.log
+          grep -q 'Loaded all 1 languages!' folia-smoke.log
           grep -q 'InteractiveChat has been reloaded!' folia-smoke.log
           grep -q 'InteractiveChat has been Disabled!' folia-smoke.log
           grep -q 'Registered Vault Permission service on Folia' folia-smoke.log
           grep -q 'Vault permission provider detected' folia-smoke.log
+          test ! -e .ci/server/plugins/bStats
 
       - name: Upload Folia smoke test log
         if: always()

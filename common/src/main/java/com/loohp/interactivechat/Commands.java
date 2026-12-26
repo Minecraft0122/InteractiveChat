@@ -36,8 +36,6 @@ import com.loohp.interactivechat.modules.PlayernameDisplay;
 import com.loohp.interactivechat.objectholders.ICPlaceholder;
 import com.loohp.interactivechat.objectholders.ICPlayer;
 import com.loohp.interactivechat.objectholders.ICPlayerFactory;
-import com.loohp.interactivechat.updater.Updater;
-import com.loohp.interactivechat.updater.Updater.UpdaterResponse;
 import com.loohp.interactivechat.utils.ChatColorUtils;
 import com.loohp.interactivechat.utils.ComponentFont;
 import com.loohp.interactivechat.utils.InteractiveChatComponentSerializer;
@@ -99,28 +97,6 @@ public class Commands implements CommandExecutor, TabCompleter {
                 }
                 Bukkit.getPluginManager().callEvent(new InteractiveChatConfigReloadEvent());
                 InteractiveChat.sendMessage(sender, InteractiveChat.reloadPluginMessage);
-            } else {
-                InteractiveChat.sendMessage(sender, InteractiveChat.noPermissionMessage);
-            }
-            return true;
-        }
-
-        if (args[0].equalsIgnoreCase("update")) {
-            if (sender.hasPermission("interactivechat.update")) {
-                InteractiveChat.sendMessage(sender, ChatColor.AQUA + "[InteractiveChat] InteractiveChat written by LOOHP!");
-                InteractiveChat.sendMessage(sender, ChatColor.GOLD + "[InteractiveChat] You are running InteractiveChat version: " + InteractiveChat.plugin.getDescription().getVersion());
-                Scheduler.runTaskAsynchronously(InteractiveChat.plugin, () -> {
-                    UpdaterResponse version = Updater.checkUpdate();
-                    if (version.getResult().equals("latest")) {
-                        if (version.isDevBuildLatest()) {
-                            InteractiveChat.sendMessage(sender, ChatColor.GREEN + "[InteractiveChat] You are running the latest version!");
-                        } else {
-                            Updater.sendUpdateMessage(sender, version.getResult(), version.getSpigotPluginId(), true);
-                        }
-                    } else {
-                        Updater.sendUpdateMessage(sender, version.getResult(), version.getSpigotPluginId());
-                    }
-                });
             } else {
                 InteractiveChat.sendMessage(sender, InteractiveChat.noPermissionMessage);
             }
@@ -577,9 +553,6 @@ public class Commands implements CommandExecutor, TabCompleter {
                 if (sender.hasPermission("interactivechat.reload")) {
                     tab.add("reload");
                 }
-                if (sender.hasPermission("interactivechat.update")) {
-                    tab.add("update");
-                }
                 if (sender.hasPermission("interactivechat.mention.toggle")) {
                     tab.add("mentiontoggle");
                 }
@@ -603,11 +576,6 @@ public class Commands implements CommandExecutor, TabCompleter {
                 if (sender.hasPermission("interactivechat.reload")) {
                     if ("reload".startsWith(args[0].toLowerCase())) {
                         tab.add("reload");
-                    }
-                }
-                if (sender.hasPermission("interactivechat.update")) {
-                    if ("update".startsWith(args[0].toLowerCase())) {
-                        tab.add("update");
                     }
                 }
                 if (sender.hasPermission("interactivechat.mention.toggle")) {

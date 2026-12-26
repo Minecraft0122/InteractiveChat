@@ -18,7 +18,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-package com.loohp.interactivechat.updater;
+package com.loohp.interactivechat.utils;
 
 public class Version implements Comparable<Version> {
 

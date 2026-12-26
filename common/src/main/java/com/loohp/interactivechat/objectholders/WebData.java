@@ -20,14 +20,11 @@
 
 package com.loohp.interactivechat.objectholders;
 
-import com.loohp.interactivechat.InteractiveChat;
 import com.loohp.interactivechat.objectholders.CustomPlaceholder.ClickEventAction;
 import com.loohp.interactivechat.objectholders.CustomPlaceholder.CustomPlaceholderClickEvent;
 import com.loohp.interactivechat.objectholders.CustomPlaceholder.CustomPlaceholderHoverEvent;
 import com.loohp.interactivechat.objectholders.CustomPlaceholder.CustomPlaceholderReplaceText;
 import com.loohp.interactivechat.objectholders.CustomPlaceholder.ParsePlayer;
-import com.loohp.interactivechat.utils.HTTPRequestUtils;
-import com.loohp.platformscheduler.Scheduler;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.json.simple.JSONArray;
@@ -39,7 +36,6 @@ import java.util.regex.Pattern;
 
 public class WebData {
 
-    public static final String URL = "https://api.loohpjames.com/spigot/plugins/interactivechat";
     private static WebData INSTANCE = null;
 
     public static WebData getInstance() {
@@ -77,21 +73,9 @@ public class WebData {
         array.add(nana);
 
         reload();
-        run();
-    }
-
-    private void run() {
-        Scheduler.runTaskTimerAsynchronously(InteractiveChat.plugin, () -> {
-            reload();
-        }, 18000, 18000);
     }
 
     public void reload() {
-        JSONObject newJson = HTTPRequestUtils.getJSONResponse(URL);
-        if (newJson != null) {
-            json = newJson;
-        }
-
         List<CustomPlaceholder> specialPlaceholders = new ArrayList<>();
         for (Object obj : (JSONArray) json.get("special-placeholders")) {
             JSONObject each = (JSONObject) obj;

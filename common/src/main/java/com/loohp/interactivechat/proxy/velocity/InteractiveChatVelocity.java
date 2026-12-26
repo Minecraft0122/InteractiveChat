@@ -43,8 +43,6 @@ import com.loohp.interactivechat.proxy.objectholders.ForwardedMessageData;
 import com.loohp.interactivechat.proxy.objectholders.ProxyHandlePacketTypes;
 import com.loohp.interactivechat.proxy.objectholders.ProxyMessageForwardingHandler;
 import com.loohp.interactivechat.proxy.objectholders.ProxyPlayerCooldownManager;
-import com.loohp.interactivechat.proxy.velocity.metrics.Charts;
-import com.loohp.interactivechat.proxy.velocity.metrics.Metrics;
 import com.loohp.interactivechat.registry.Registry;
 import com.loohp.interactivechat.utils.CustomArrayUtils;
 import com.loohp.interactivechat.utils.CustomStringUtils;
@@ -138,7 +136,6 @@ import java.util.stream.Collectors;
 
 public class InteractiveChatVelocity {
 
-    public static final int BSTATS_PLUGIN_ID = 10945;
     public static final String CONFIG_ID = "config";
     private static final AtomicBoolean filtersAdded = new AtomicBoolean(false);
     private static final Map<Integer, byte[][]> incoming;
@@ -232,14 +229,12 @@ public class InteractiveChatVelocity {
 
     private final Logger logger;
     private final File dataFolder;
-    private final Metrics.Factory metricsFactory;
     private VelocityPluginDescription description;
 
     @Inject
-    public InteractiveChatVelocity(ProxyServer server, Logger logger, Metrics.Factory metricsFactory, @DataDirectory Path dataDirectory) {
+    public InteractiveChatVelocity(ProxyServer server, Logger logger, @DataDirectory Path dataDirectory) {
         InteractiveChatVelocity.proxyServer = server;
         this.logger = logger;
-        this.metricsFactory = metricsFactory;
         this.dataFolder = dataDirectory.toFile();
     }
 
@@ -270,9 +265,6 @@ public class InteractiveChatVelocity {
         proxyServer.getChannelRegistrar().register(ICChannelIdentifier.INSTANCE);
 
         getLogger().info(TextColor.GREEN + "[InteractiveChat] Registered Plugin Messaging Channels!");
-
-        Metrics metrics = metricsFactory.make(this, BSTATS_PLUGIN_ID);
-        Charts.setup(metrics);
 
         playerCooldownManager = new ProxyPlayerCooldownManager(placeholderList.values().stream().flatMap(each -> each.stream()).distinct().collect(Collectors.toList()));
 

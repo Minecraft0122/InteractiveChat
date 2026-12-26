@@ -19,6 +19,17 @@ On Minecraft 26.1.2+, InteractiveChat preserves the original signed message and 
 
 Private-message commands parsed out of the box include `/msg`, `/tell`, `/w`, `/whisper`, `/pm`, `/emsg` and `/r`. Existing configs are migrated once by the signed-chat compatibility fix; proxy configurations use `DEFAULT` to select the recommended early priority for the proxy platform.
 
+### Offline / no telemetry
+
+This build has no outbound Internet features:
+
+- The automatic updater, `/ic update` command and `interactivechat.update` permission have been removed.
+- bStats metrics have been removed from the backend plugin and both proxy plugins.
+- Remote sponsor-placeholder refreshes and Mojang skin URL lookups have been removed.
+- Language files are never downloaded from Mojang. Existing files in `plugins/InteractiveChat/lang/languages` are still loaded; when no local `en_us` file exists, the plugin reads the server jar's own `en_us.json` as an offline fallback.
+
+Proxy-to-backend plugin messaging and server pings remain available because they are part of InteractiveChat's cross-server chat functionality and only use the server addresses configured by the proxy.
+
 ## Built against Spigot, Bungeecord, Velocity
 Built against [Spigot's API](https://www.spigotmc.org/wiki/buildtools/) (required mc versions are listed on the spigot page above), [Bungeecord's API](https://github.com/SpigotMC/BungeeCord), and [Velocity's API](https://velocitypowered.com/), with support for the [Adventure Library](https://github.com/KyoriPowered/adventure) (Notably used by [Paper](https://papermc.io/) since Minecraft 1.16.5).
 Plugins built against Spigot usually also work with [Paper](https://papermc.io/) while plugins built against Bungeecord usually also works with [Waterfall](https://github.com/PaperMC/Waterfall).

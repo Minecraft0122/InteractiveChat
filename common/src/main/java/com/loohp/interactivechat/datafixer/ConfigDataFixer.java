@@ -22,7 +22,7 @@ package com.loohp.interactivechat.datafixer;
 
 import com.loohp.interactivechat.InteractiveChat;
 import com.loohp.interactivechat.config.Config;
-import com.loohp.interactivechat.updater.Version;
+import com.loohp.interactivechat.utils.Version;
 import com.loohp.interactivechat.utils.CustomStringUtils;
 import org.simpleyaml.configuration.ConfigurationSection;
 
@@ -141,6 +141,10 @@ public class ConfigDataFixer {
             }
             config.getConfiguration().set("Settings.CommandsToParse", commands);
             config.getConfiguration().set("Settings.SignedChatFixesApplied", true);
+        }
+        if (!config.getConfiguration().contains("Options.RemoteFeaturesRemoved")) {
+            config.getConfiguration().set("Options.Updater", null);
+            config.getConfiguration().set("Options.RemoteFeaturesRemoved", true);
         }
 
         config.getConfiguration().set("ConfigVersion", InteractiveChat.plugin.getDescription().getVersion());

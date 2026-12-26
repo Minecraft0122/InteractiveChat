@@ -27,8 +27,6 @@ import com.loohp.interactivechat.objectholders.ICMaterial;
 import com.loohp.platformscheduler.Scheduler;
 import net.kyori.adventure.text.Component;
 import net.md_5.bungee.api.ChatColor;
-import org.apache.commons.compress.archivers.zip.ZipArchiveEntry;
-import org.apache.commons.compress.archivers.zip.ZipArchiveInputStream;
 import org.bukkit.Bukkit;
 import org.bukkit.DyeColor;
 import org.bukkit.Material;
@@ -38,7 +36,6 @@ import org.bukkit.inventory.meta.BannerMeta;
 import org.bukkit.inventory.meta.BlockStateMeta;
 import org.bukkit.inventory.meta.PotionMeta;
 import org.bukkit.plugin.Plugin;
-import org.json.simple.JSONArray;
 import org.json.simple.JSONObject;
 import org.json.simple.parser.JSONParser;
 
@@ -48,7 +45,6 @@ import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.InputStreamReader;
-import java.io.PrintWriter;
 import java.lang.reflect.InvocationTargetException;
 import java.nio.charset.StandardCharsets;
 import java.util.Collections;
@@ -64,8 +60,6 @@ import java.util.regex.Pattern;
 
 public class LanguageUtils {
 
-    public static final String VERSION_MANIFEST_URL = "https://launchermeta.mojang.com/mc/game/version_manifest.json";
-    public static final String RESOURCES_URL = "https://resources.download.minecraft.net/";
     private static final Map<String, Map<String, String>> translations = new HashMap<>();
     private static final Map<Plugin, Map<String, Map<String, String>>> pluginTranslations = new ConcurrentHashMap<>();
     private static final AtomicBoolean lock = new AtomicBoolean(false);
@@ -86,164 +80,20 @@ public class LanguageUtils {
                 langFolder.mkdirs();
                 File langFileFolder = new File(langFolder, "languages");
                 langFileFolder.mkdirs();
-                File hashFile = new File(langFolder, "hashes.json");
-                if (!hashFile.exists()) {
-                    PrintWriter pw = new PrintWriter(hashFile, "UTF-8");
-                    pw.print("{");
-                    pw.print("}");
-                    pw.flush();
-                    pw.close();
+
+                // This build is offline-only. Prefer language files supplied in the
+                // data folder and otherwise read en_us directly from the server jar.
+                loadLocalTranslations(langFileFolder, language);
+                if (!translations.containsKey("en_us")) {
+                    loadServerLanguage(langFileFolder, "en_us");
                 }
-                InputStreamReader hashStream = new InputStreamReader(new FileInputStream(hashFile), StandardCharsets.UTF_8);
-                JSONObject data = (JSONObject) new JSONParser().parse(hashStream);
-                hashStream.close();
-
-                try {
-                    JSONObject manifest = HTTPRequestUtils.getJSONResponse(VERSION_MANIFEST_URL);
-                    if (manifest == null) {
-                        Bukkit.getConsoleSender().sendMessage(ChatColor.RED + "[InteractiveChat] Unable to fetch version_manifest from " + VERSION_MANIFEST_URL);
-                    } else {
-                        String mcVersion = InteractiveChat.exactMinecraftVersion;
-                        Object urlObj = ((JSONArray) manifest.get("versions")).stream().filter(each -> ((JSONObject) each).get("id").toString().equalsIgnoreCase(mcVersion)).map(each -> ((JSONObject) each).get("url").toString()).findFirst().orElse(null);
-                        if (urlObj == null) {
-                            Bukkit.getConsoleSender().sendMessage(ChatColor.RED + "[InteractiveChat] Unable to find " + mcVersion + " from version_manifest");
-                        } else {
-                            JSONObject versionData = HTTPRequestUtils.getJSONResponse(urlObj.toString());
-                            if (versionData == null) {
-                                Bukkit.getConsoleSender().sendMessage(ChatColor.RED + "[InteractiveChat] Unable to fetch version data from " + urlObj);
-                            } else {
-                                String clientUrl = ((JSONObject) ((JSONObject) versionData.get("downloads")).get("client")).get("url").toString();
-                                try (ZipArchiveInputStream zip = new ZipArchiveInputStream(new ByteArrayInputStream(HTTPRequestUtils.download(clientUrl)), StandardCharsets.UTF_8.toString(), false, true, true)) {
-                                    while (true) {
-                                        ZipArchiveEntry entry = zip.getNextZipEntry();
-                                        if (entry == null) {
-                                            break;
-                                        }
-                                        ByteArrayOutputStream baos = new ByteArrayOutputStream();
-                                        byte[] byteChunk = new byte[4096];
-                                        int n;
-                                        while ((n = zip.read(byteChunk)) > 0) {
-                                            baos.write(byteChunk, 0, n);
-                                        }
-                                        byte[] currentEntry = baos.toByteArray();
-
-                                        String name = entry.getName().toLowerCase();
-                                        if (name.matches("^.*assets/minecraft/lang/en_us.(json|lang)$")) {
-                                            String enUsFileHash = HashUtils.createSha1String(new ByteArrayInputStream(currentEntry));
-                                            String enUsExtension = name.substring(name.indexOf(".") + 1);
-                                            if (data.containsKey("en_us")) {
-                                                JSONObject values = (JSONObject) data.get("en_us");
-                                                File fileToSave = new File(langFileFolder, "en_us" + "." + enUsExtension);
-                                                if (!values.get("hash").toString().equals(enUsFileHash) || !fileToSave.exists()) {
-                                                    values.put("hash", enUsFileHash);
-                                                    if (fileToSave.exists()) {
-                                                        fileToSave.delete();
-                                                    }
-                                                    FileUtils.copy(new ByteArrayInputStream(currentEntry), fileToSave);
-                                                }
-                                            } else {
-                                                JSONObject values = new JSONObject();
-                                                values.put("hash", enUsFileHash);
-                                                File fileToSave = new File(langFileFolder, "en_us" + "." + enUsExtension);
-                                                if (fileToSave.exists()) {
-                                                    fileToSave.delete();
-                                                }
-                                                FileUtils.copy(new ByteArrayInputStream(currentEntry), fileToSave);
-                                                data.put("en_us", values);
-                                            }
-                                            zip.close();
-                                            break;
-                                        }
-                                    }
-                                } catch (Exception e) {
-                                    e.printStackTrace();
-                                }
-
-                                String indexUrl = ((JSONObject) versionData.get("assetIndex")).get("url").toString();
-                                JSONObject assets = HTTPRequestUtils.getJSONResponse(indexUrl);
-                                if (assets == null) {
-                                    Bukkit.getConsoleSender().sendMessage(ChatColor.RED + "[InteractiveChat] Unable to fetch assets data from " + indexUrl);
-                                } else {
-                                    JSONObject objects = (JSONObject) assets.get("objects");
-                                    for (Object obj : objects.keySet()) {
-                                        String key = obj.toString().toLowerCase();
-                                        if (key.matches("^minecraft\\/lang\\/" + language + ".(json|lang)$")) {
-                                            String lang = key.substring(key.lastIndexOf("/") + 1, key.indexOf("."));
-                                            String extension = key.substring(key.indexOf(".") + 1);
-                                            String hash = ((JSONObject) objects.get(obj.toString())).get("hash").toString();
-                                            String fileUrl = RESOURCES_URL + hash.substring(0, 2) + "/" + hash;
-                                            if (data.containsKey(lang)) {
-                                                JSONObject values = (JSONObject) data.get(lang);
-                                                File fileToSave = new File(langFileFolder, lang + "." + extension);
-                                                if (!values.get("hash").toString().equals(hash) || !fileToSave.exists()) {
-                                                    values.put("hash", hash);
-                                                    if (fileToSave.exists()) {
-                                                        fileToSave.delete();
-                                                    }
-                                                    if (!HTTPRequestUtils.download(fileToSave, fileUrl)) {
-                                                        Bukkit.getConsoleSender().sendMessage(ChatColor.RED + "[InteractiveChat] Unable to download " + key + " from " + fileUrl);
-                                                    }
-                                                }
-                                            } else {
-                                                JSONObject values = new JSONObject();
-                                                values.put("hash", hash);
-                                                File fileToSave = new File(langFileFolder, lang + "." + extension);
-                                                if (fileToSave.exists()) {
-                                                    fileToSave.delete();
-                                                }
-                                                if (!HTTPRequestUtils.download(fileToSave, fileUrl)) {
-                                                    Bukkit.getConsoleSender().sendMessage(ChatColor.RED + "[InteractiveChat] Unable to download " + key + " from " + fileUrl);
-                                                }
-                                                data.put(lang, values);
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    JsonUtils.saveToFilePretty(data, hashFile);
-                } catch (Exception e) {
-                    Bukkit.getConsoleSender().sendMessage(ChatColor.RED + "[InteractiveChat] Unable to download latest languages files from Mojang");
-                    e.printStackTrace();
-                }
-
-                String langRegex = "(en_us|" + language + ")";
-
-                for (File file : langFileFolder.listFiles()) {
-                    try {
-                        if (file.getName().matches("^" + langRegex + ".json$")) {
-                            InputStreamReader reader = new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8);
-                            JSONObject json = (JSONObject) new JSONParser().parse(reader);
-                            reader.close();
-                            Map<String, String> mapping = new HashMap<>();
-                            for (Object obj : json.keySet()) {
-                                try {
-                                    String key = (String) obj;
-                                    mapping.put(key, (String) json.get(key));
-                                } catch (Exception e) {
-                                }
-                            }
-                            translations.put(file.getName().substring(0, file.getName().lastIndexOf(".")), mapping);
-                        } else if (file.getName().matches("^" + langRegex + ".lang$")) {
-                            BufferedReader br = new BufferedReader(new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8));
-                            Map<String, String> mapping = new HashMap<>();
-                            br.lines().forEach(line -> {
-                                if (line.contains("=")) {
-                                    mapping.put(line.substring(0, line.indexOf("=")), line.substring(line.indexOf("=") + 1));
-                                }
-                            });
-                            br.close();
-                            translations.put(file.getName().substring(0, file.getName().lastIndexOf(".")), mapping);
-                        }
-                    } catch (Exception e) {
-                        Bukkit.getConsoleSender().sendMessage(ChatColor.RED + "[InteractiveChat] Unable to load " + file.getName());
-                        e.printStackTrace();
-                    }
+                if (!language.equals("en_us") && !translations.containsKey(language)) {
+                    loadServerLanguage(langFileFolder, language);
                 }
                 if (translations.isEmpty()) {
-                    throw new RuntimeException();
+                    Bukkit.getConsoleSender().sendMessage(ChatColor.YELLOW + "[InteractiveChat] No local language files were found.");
                 }
+
                 for (Map<String, Map<String, String>> pluginLanguageMapping : pluginTranslations.values()) {
                     for (Entry<String, Map<String, String>> entry : pluginLanguageMapping.entrySet()) {
                         String lang = entry.getKey();
@@ -265,6 +115,93 @@ public class LanguageUtils {
         });
     }
 
+    private static void loadLocalTranslations(File langFileFolder, String language) {
+        File[] files = langFileFolder.listFiles();
+        if (files == null) {
+            return;
+        }
+        String langRegex = "(en_us|" + Pattern.quote(language) + ")";
+        for (File file : files) {
+            try {
+                if (file.getName().matches("^" + langRegex + ".json$")) {
+                    InputStreamReader reader = new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8);
+                    JSONObject json = (JSONObject) new JSONParser().parse(reader);
+                    reader.close();
+                    Map<String, String> mapping = new HashMap<>();
+                    for (Object obj : json.keySet()) {
+                        try {
+                            String key = (String) obj;
+                            mapping.put(key, (String) json.get(key));
+                        } catch (Exception e) {
+                        }
+                    }
+                    translations.put(file.getName().substring(0, file.getName().lastIndexOf(".")), mapping);
+                } else if (file.getName().matches("^" + langRegex + ".lang$")) {
+                    BufferedReader br = new BufferedReader(new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8));
+                    Map<String, String> mapping = new HashMap<>();
+                    br.lines().forEach(line -> {
+                        if (line.contains("=")) {
+                            mapping.put(line.substring(0, line.indexOf("=")), line.substring(line.indexOf("=") + 1));
+                        }
+                    });
+                    br.close();
+                    translations.put(file.getName().substring(0, file.getName().lastIndexOf(".")), mapping);
+                }
+            } catch (Exception e) {
+                Bukkit.getConsoleSender().sendMessage(ChatColor.RED + "[InteractiveChat] Unable to load " + file.getName());
+                e.printStackTrace();
+            }
+        }
+    }
+
+    private static void loadServerLanguage(File langFileFolder, String language) {
+        String fileName = language + ".json";
+        byte[] data = readServerResource("assets/minecraft/lang/" + fileName);
+        if (data == null) {
+            return;
+        }
+        try {
+            FileUtils.copy(new ByteArrayInputStream(data), new File(langFileFolder, fileName));
+            loadLocalTranslations(langFileFolder, language);
+        } catch (Exception e) {
+            Bukkit.getConsoleSender().sendMessage(ChatColor.RED + "[InteractiveChat] Unable to load server language file " + language);
+            e.printStackTrace();
+        }
+    }
+
+    private static byte[] readServerResource(String path) {
+        try (java.io.InputStream input = LanguageUtils.class.getClassLoader().getResourceAsStream(path)) {
+            if (input != null) {
+                return readAll(input);
+            }
+        } catch (Exception ignored) {
+        }
+        try {
+            java.net.URL location = Bukkit.getServer().getClass().getProtectionDomain().getCodeSource().getLocation();
+            if (location != null && "file".equals(location.getProtocol())) {
+                try (java.util.zip.ZipFile zip = new java.util.zip.ZipFile(new File(location.toURI()))) {
+                    java.util.zip.ZipEntry entry = zip.getEntry(path);
+                    if (entry != null) {
+                        try (java.io.InputStream input = zip.getInputStream(entry)) {
+                            return readAll(input);
+                        }
+                    }
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return null;
+    }
+
+    private static byte[] readAll(java.io.InputStream input) throws java.io.IOException {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        byte[] buffer = new byte[8192];
+        int read;
+        while ((read = input.read(buffer)) != -1) {
+            output.write(buffer, 0, read);
+        }
+        return output.toByteArray();
+    }
     public synchronized static void clearPluginTranslations(Plugin plugin) {
         pluginTranslations.remove(plugin);
     }
