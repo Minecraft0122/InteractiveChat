@@ -70,6 +70,15 @@
 							</transformers>
 							<shadedArtifactAttached>false</shadedArtifactAttached>
 							<createDependencyReducedPom>false</createDependencyReducedPom>
+							<filters>
+								<filter>
+									<artifact>*:*</artifact>
+									<excludes>
+										<!-- XSeries' profile helpers are unused and call Mojang HTTP APIs. -->
+										<exclude>com/cryptomorin/xseries/profiles/**</exclude>
+									</excludes>
+								</filter>
+							</filters>
 							<relocations>
 								<relocation>
 									<pattern>com.loohp.platformscheduler</pattern>
