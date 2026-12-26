@@ -90,8 +90,8 @@ jobs:
           # instead, so InteractiveChat's Vault service lookup is still exercised.
           mkdir -p .ci/vault-probe/classes
           unzip -q .ci/server/Vault.jar 'net/milkbowl/vault/permission/Permission.class' 'net/milkbowl/vault/permission/plugins/Permission_SuperPerms.class' -d .ci/vault-probe/classes
-          FOLIA_API=$(find .ci/folia/libraries -name 'folia-api-*.jar' | head -n 1)
-          javac -cp ".ci/server/Vault.jar:$FOLIA_API" -d .ci/vault-probe/classes .github/test-plugins/vault-probe/src/probe/VaultProbe.java
+          FOLIA_CP=$(find .ci/folia/libraries -name '*.jar' | paste -sd: -)
+          javac -cp ".ci/server/Vault.jar:$FOLIA_CP" -d .ci/vault-probe/classes .github/test-plugins/vault-probe/src/probe/VaultProbe.java
           cp .github/test-plugins/vault-probe/src/plugin.yml .ci/vault-probe/classes/plugin.yml
           jar cf .ci/server/plugins/VaultProbe.jar -C .ci/vault-probe/classes .
           echo 'eula=true' > .ci/server/eula.txt
