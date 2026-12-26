@@ -101,6 +101,7 @@ import org.simpleyaml.configuration.file.YamlFile;
 import java.io.IOException;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -578,16 +579,28 @@ public class InteractiveChat extends JavaPlugin {
             getServer().getPluginManager().registerEvents(new PaperChatEvents(), this);
         }
 
-        try {
-            // Keep Vault API off the startup link path. Official Vault is not marked
-            // Folia-supported, so the plugin must still enable without it.
-            Class<?> permissionClass = Class.forName("net.milkbowl.vault.permission.Permission");
-            RegisteredServiceProvider<?> rsp = getServer().getServicesManager().getRegistration((Class) permissionClass);
-            if (rsp != null) {
-                perms = rsp.getProvider();
+        // Keep Vault API off the startup link path. Official Vault is not marked
+        // Folia-supported, so the plugin must still enable without it. Look the
+        // service up by class name instead of loading Vault's classes directly.
+        Class<?> permissionClass = null;
+        for (Class<?> serviceClass : getServer().getServicesManager().getKnownServices()) {
+            if (serviceClass.getName().equals("net.milkbowl.vault.permission.Permission")) {
+                permissionClass = serviceClass;
+                break;
             }
-        } catch (ClassNotFoundException ignore) {
+        }
+        if (permissionClass == null) {
             perms = null;
+        } else {
+            Collection<?> registrations = getServer().getServicesManager().getRegistrations((Class) permissionClass);
+            for (Object registration : registrations) {
+                RegisteredServiceProvider<?> rsp = (RegisteredServiceProvider<?>) registration;
+                if (rsp.getProvider() != null) {
+                    perms = rsp.getProvider();
+                    getServer().getConsoleSender().sendMessage(ChatColor.AQUA + "[InteractiveChat] Vault permission provider detected.");
+                    break;
+                }
+            }
         }
 
         if (isPluginEnabled("CMI", false)) {

@@ -83,7 +83,28 @@ jobs:
           cp .ci/folia-26.3.jar .ci/server/folia.jar
           cp common/target/InteractiveChat-2026.1.4.0.jar .ci/server/plugins/
           gh release download --repo PlaceholderAPI/PlaceholderAPI --pattern '*.jar' --dir .ci/server/plugins --clobber
+          gh release download --repo MilkBowl/Vault --pattern '*.jar' --dir .ci/server/plugins --clobber
           gh release download --repo dmulloy2/ProtocolLib --pattern '*.jar' --dir .ci/server/plugins --clobber
+          # Official Vault 1.7.3 is not marked folia-supported. Add the marker only
+          # for this smoke test so the Vault provider path can be exercised on Folia.
+          python3 - <<'PY'
+          import shutil
+          import zipfile
+          from pathlib import Path
+
+          vault = Path(".ci/server/plugins/Vault.jar")
+          patched = vault.with_suffix(".jar.tmp")
+          with zipfile.ZipFile(vault) as source, zipfile.ZipFile(patched, "w") as target:
+              for entry in source.infolist():
+                  data = source.read(entry.filename)
+                  if entry.filename == "plugin.yml":
+                      text = data.decode("utf-8")
+                      if "folia-supported" not in text:
+                          text += "\nfolia-supported: true\n"
+                      data = text.encode("utf-8")
+                  target.writestr(entry, data)
+          shutil.move(patched, vault)
+          PY
           echo 'eula=true' > .ci/server/eula.txt
           printf 'online-mode=false\nspawn-protection=0\nlevel-type=flat\n' > .ci/server/server.properties
           cd .ci/server
@@ -98,6 +119,7 @@ jobs:
             exit 1
           fi
           grep -q 'InteractiveChat has been Enabled!' folia-smoke.log
+          grep -q 'Vault permission provider detected' folia-smoke.log
 
       - name: Upload Folia smoke test log
         if: always()
