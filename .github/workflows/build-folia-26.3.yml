@@ -83,35 +83,47 @@ jobs:
           cp .ci/folia-26.3.jar .ci/server/folia.jar
           cp common/target/InteractiveChat-2026.1.4.0.jar .ci/server/plugins/
           gh release download --repo PlaceholderAPI/PlaceholderAPI --pattern '*.jar' --dir .ci/server/plugins --clobber
-          gh release download --repo MilkBowl/Vault --pattern '*.jar' --dir .ci/server/plugins --clobber
+          gh release download --repo MilkBowl/Vault --pattern '*.jar' --dir .ci/server --clobber
           gh release download --repo dmulloy2/ProtocolLib --pattern '*.jar' --dir .ci/server/plugins --clobber
-          # Official Vault 1.7.3 is not marked folia-supported. Add the marker only
-          # for this smoke test so the Vault provider path can be exercised on Folia.
-          python3 - <<'PY'
-          import shutil
-          import zipfile
-          from pathlib import Path
-
-          vault = Path(".ci/server/plugins/Vault.jar")
-          patched = vault.with_suffix(".jar.tmp")
-          with zipfile.ZipFile(vault) as source, zipfile.ZipFile(patched, "w") as target:
-              for entry in source.infolist():
-                  data = source.read(entry.filename)
-                  if entry.filename == "plugin.yml":
-                      text = data.decode("utf-8")
-                      if "folia-supported" not in text:
-                          text += "\nfolia-supported: true\n"
-                      data = text.encode("utf-8")
-                  target.writestr(entry, data)
-          shutil.move(patched, vault)
-          PY
+          # Official Vault 1.7.3 uses the Bukkit scheduler, which Folia rejects.
+          # Register a Vault Permission service from a tiny Folia-safe probe plugin
+          # instead, so InteractiveChat's Vault service lookup is still exercised.
+          mkdir -p .ci/vault-probe/classes
+          unzip -q .ci/server/Vault.jar 'net/milkbowl/vault/permission/Permission.class' 'net/milkbowl/vault/permission/plugins/Permission_SuperPerms.class' -d .ci/vault-probe/classes
+          FOLIA_API=$(find .ci/folia/libraries -name 'folia-api-*.jar' | head -n 1)
+          javac -cp ".ci/server/Vault.jar:$FOLIA_API" -d .ci/vault-probe/classes .github/test-plugins/vault-probe/src/probe/VaultProbe.java
+          cp .github/test-plugins/vault-probe/src/plugin.yml .ci/vault-probe/classes/plugin.yml
+          jar cf .ci/server/plugins/VaultProbe.jar -C .ci/vault-probe/classes .
           echo 'eula=true' > .ci/server/eula.txt
           printf 'online-mode=false\nspawn-protection=0\nlevel-type=flat\n' > .ci/server/server.properties
           cd .ci/server
+          mkfifo console.fifo
+          exec 3<>console.fifo
           set +e
-          timeout 240s java -Xms1G -Xmx1500M -jar folia.jar --nogui > folia-smoke.log 2>&1
+          timeout 240s java -Xms1G -Xmx1500M -jar folia.jar --nogui <&3 > folia-smoke.log 2>&1 &
+          server_pid=$!
+          set -e
+          for i in $(seq 1 60); do
+            if grep -q 'Done (' folia-smoke.log 2>/dev/null; then
+              break
+            fi
+            if ! kill -0 "$server_pid" 2>/dev/null; then
+              break
+            fi
+            sleep 2
+          done
+          if kill -0 "$server_pid" 2>/dev/null; then
+            printf 'ic reload\n' >&3
+            sleep 8
+            printf 'ic list\n' >&3
+            sleep 5
+            printf 'stop\n' >&3
+          fi
+          set +e
+          wait "$server_pid"
           status=$?
           set -e
+          exec 3>&- || true
           echo "Folia process exit: $status"
           tail -150 folia-smoke.log
           if grep -q 'Error occurred while enabling InteractiveChat' folia-smoke.log; then
@@ -119,6 +131,9 @@ jobs:
             exit 1
           fi
           grep -q 'InteractiveChat has been Enabled!' folia-smoke.log
+          grep -q 'InteractiveChat has been reloaded!' folia-smoke.log
+          grep -q 'InteractiveChat has been Disabled!' folia-smoke.log
+          grep -q 'Registered Vault Permission service on Folia' folia-smoke.log
           grep -q 'Vault permission provider detected' folia-smoke.log
 
       - name: Upload Folia smoke test log

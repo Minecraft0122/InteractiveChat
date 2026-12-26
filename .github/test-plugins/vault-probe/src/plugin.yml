@@ -1,0 +1,5 @@
+name: VaultProbe
+version: 1.0
+main: probe.VaultProbe
+api-version: "1.13"
+folia-supported: true
