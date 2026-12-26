@@ -1,132 +1,133 @@
-#Do not change this value
+#请勿更改此值
 ConfigVersion: "${project.version}"
 
 Options:
-  #This build is fully offline. Update checks, metrics reporting and remote downloads are disabled.
+  #本构建完全离线。更新检查、指标统计和远程下载均已禁用。
   RemoteFeaturesRemoved: true
   ShowCancelledNotice: true
   ExtraProxiedPacketProcessingDelay: 0
   PluginMessagePacketVerbose: false
-  #Changing this option requires a restart, must be larger than 4 (Default is 8)
+  #修改此项后需要重启，值必须大于 4（默认：8）
   AsyncChatThreadPoolExecutorCoreSize: 8
-  #Changing this option requires a restart, must be larger than AsyncChatThreadPoolExecutorCoreSize (Default is 16)
+  #修改此项后需要重启，值必须大于 AsyncChatThreadPoolExecutorCoreSize（默认：16）
   AsyncChatThreadPoolExecutorMaxSize: 16
 
 Messages:
-  NoPermission: "&cYou do not have permission to use that command!"
+  NoPermission: "&c你没有权限使用该命令！"
 
-  #After 5 minutes the shared item/inventory generated inventory view will expire
-  InvExpired: "&cThis inventory view has expired!"
-  ReloadPlugin: "&aInteractiveChat has been reloaded!"
+  #共享物品/背包界面生成 5 分钟后过期
+  InvExpired: "&c该界面已过期！"
+  ReloadPlugin: "&aInteractiveChat 已重新加载！"
 
-  #The message to send when a message is cancelled due to the placeholder limit
-  LimitReached: "&cPlease do not use an excessive amount of placeholders in one message!"
+  #单条消息中的占位符数量达到上限、消息被取消时发送的提示
+  LimitReached: "&c请勿在单条消息中使用过多占位符！"
 
-  #Sent if a keyword placeholder is on cooldown
-  PlaceholderCooldown: "&cYou have to wait &e{Time} &cbefore you can use &e{Keyword} &cagain!"
-  #Sent if the player is on universal cooldown
-  UniversalCooldown: "&cYou have to wait &e{Time} &cbefore you can use keywords again!"
+  #占位符关键词处于冷却时发送的提示
+  PlaceholderCooldown: "&c你需要等待 &e{Time} &c后才能再次使用 &e{Keyword}&c！"
+  #玩家处于全局冷却时发送的提示
+  UniversalCooldown: "&c你需要等待 &e{Time} &c后才能再次使用关键词！"
 
-  #The messages sent when a client has colors disabled in their own settings
-  ColorsDisabled: "&lYou have colors disabled in your client settings! All messages will be white and respect the settings!"
-  ColorsReEnabled: "&aYou have colors re-enabled in your client settings! All messages will be colored from this point!"
+  #客户端在设置中禁用颜色时发送的提示
+  ColorsDisabled: "&l你在客户端设置中禁用了颜色！所有消息将以白色显示并遵循该设置！"
+  ColorsReEnabled: "&a你已在客户端设置中重新启用颜色！从此刻起消息将恢复彩色显示！"
 
-  #The message sent when a player toggle mentions
-  EnableMentions: "&aPlayer Mentions Enabled!"
-  DisableMentions: "&ePlayer Mentions Disabled!"
+  #玩家切换提及功能时发送的提示
+  EnableMentions: "&a已启用玩家提及！"
+  DisableMentions: "&e已禁用玩家提及！"
 
-  #The messages sent when listing placeholders
-  ListPlaceholdersHeader: "&eList of Chat Placeholders:"
+  #列出占位符时发送的提示
+  ListPlaceholdersHeader: "&e聊天占位符列表："
   ListPlaceholdersBody: "&b{Order}. \"&f{Keyword}&b\" &6- &e{Description}"
 
-  #The messages sent when a player set their inventory display layout
-  SetInventoryDisplayLayout: "&aSet inventory display layout to Layout &e{Layout}"
+  #玩家设置背包显示布局时发送的提示
+  SetInventoryDisplayLayout: "&a已将背包显示布局设置为布局 &e{Layout}"
 
-  PlayerOnlyCommand: "&cThis command cannot be used in the console!"
-  InvalidPlayer: "&cThat is not a valid player!"
-  NoEnoughArgs: "&cInsufficient arguments!"
-  InvalidArgs: "&cInvalid arguments!"
+  PlayerOnlyCommand: "&c此命令不能在控制台中使用！"
+  InvalidPlayer: "&c这不是有效的玩家！"
+  NoEnoughArgs: "&c参数不足！"
+  InvalidArgs: "&c参数无效！"
 
-  #The prompts sent when a Floodgate (Geyser/Bedrock) player uses the /ic events menu
+  #Floodgate（Geyser/Bedrock）玩家使用 /ic events 菜单时的提示
   BedrockEventsMenu:
-    Title: "Recent Chat Messages"
-    Content: "Select Message"
-    RunSuggested: "Run Suggested Command"
+    Title: "最近的聊天消息"
+    Content: "选择消息"
+    RunSuggested: "执行建议的命令"
 
 Settings:
-  #Bungeecord Mode
+  #BungeeCord 代理模式
   Bungeecord: false
   UseAccurateSenderParser: true
   TagEveryIdentifiableMessage: false
-  #Minecraft 26.1.2+ signed chat is preserved by default. InteractiveChat only
-  #adds unsigned decoration, leaving the signed content and signature untouched.
-  #Set these to true only as a last-resort compatibility fallback: they re-dispatch
-  #chat/commands as unsigned and therefore lose the player's original signature.
+  #默认保留 Minecraft 26.1.2+ 的签名聊天。InteractiveChat 只添加无签名装饰，
+  #不会修改已签名的内容和签名。
+  #仅当兼容性出现问题时才将以下选项设为 true：它们会把聊天/命令重新作为无签名数据发送，
+  #因此会丢失玩家原始签名。
   ForceUnsignedChatPackets: false
   ForceUnsignedChatCommandPackets: false
-  #This option is only useful together with the forced-unsigned fallbacks above.
+  #此选项仅与上面的强制无签名回退选项配合使用。
   HideServerUnsignedStatus: false
-  #Internal migration marker. Leave this at true.
+  #内部迁移标记，请保持为 true。
   SignedChatFixesApplied: true
-  #Enable this if your players are getting kicked for spamming when they are not spamming
+  #如果玩家没有刷屏却被系统判定为刷屏并踢出，请启用此项
   SkipDetectSpamRateWhenDispatchingUnsignedPackets: false
-  #In which packets should InteractiveChat listen to and modify
+  #InteractiveChat 应监听并修改哪些数据包
   PacketsToListen:
     Chat: true
     Title: false
-  #Should click and hover events be removed in chat previews on 1.19-1.19.2
+  #是否移除 1.19-1.19.2 聊天预览中的点击和悬停事件
   ChatPreviewRemoveClickAndHover: false
-  #Whether to parse PlaceholderAPI placeholders on the main thread
+  #是否在主线程解析 PlaceholderAPI 占位符
   ParsePAPIOnMainThread: false
   ItemTagMaxLength: 30767
   PacketStringPreMaxLength: 32767
   PacketStringMaxLength: 32767
   SendOriginalMessageIfExceedLengthLimit: true
-  #You might want to adjust this option if you have other plugins listening to the chat
-  #And it is interfering with InteractiveChat's placeholders
-  #Valid options are
-  #LOWEST, LOW, NORMAL, HIGH, HIGHEST, MONITOR
+  #如果其他聊天插件也在监听聊天并干扰 InteractiveChat 的占位符，
+  #可以尝试调整此选项
+  #可选值：
+  #LOWEST、LOW、NORMAL、HIGH、HIGHEST、MONITOR
   EventPriorities:
-    #Defaults to LOWEST so placeholders are handled before other chat plugins
+    #默认使用 LOWEST，让占位符先于其他聊天插件处理
     Commands: LOWEST
-    #Defaults to LOWEST so placeholders are handled before other chat plugins
+    #默认使用 LOWEST，让占位符先于其他聊天插件处理
     Chat: LOWEST
-    #Defaults to HIGH
+    #默认使用 HIGH
     Preview: HIGH
-  #Paper's AsyncChatEvent is used automatically when available so message
-  #modifications become unsigned decoration of the signed message. Keep this
-  #enabled on Paper; it is ignored on servers without Paper's chat event.
+  #可用时自动使用 Paper 的 AsyncChatEvent，让消息修改作为签名消息的无签名装饰。
+  #在 Paper 上请保持启用；不支持 Paper 聊天事件的服务端会忽略此项。
+  #无需额外配置。
   UsePaperModernChatEvent: true
   FormattingTags:
-    #Allow the use of "[color=#123456]" RGB tags (1.16+)
+    #允许使用 "[color=#123456]" 这类 RGB 颜色标签（1.16+）
     AllowRGBTags: true
-    #Allow the use of "[font=uniform]" Font tags (1.16+)
+    #允许使用 "[font=uniform]" 这类字体标签（1.16+）
     AllowFontTags: true
-    #Define custom RGB formats using regex
-    #Matching group 1-6 should be EACH of the characters in the RGB hex code
-    #For example, the regex for "#123456" should be
+    #使用正则表达式自定义 RGB 格式
+    #匹配组 1-6 应分别对应 RGB 十六进制颜色的每一位字符
+    #例如，“#123456”的正则表达式应写为
     #"#([0-9a-fA-F])([0-9a-fA-F])([0-9a-fA-F])([0-9a-fA-F])([0-9a-fA-F])([0-9a-fA-F])"
     AdditionalRGBFormats:
       - "#([0-9a-fA-F])([0-9a-fA-F])([0-9a-fA-F])([0-9a-fA-F])([0-9a-fA-F])([0-9a-fA-F])"
   BungeecordUnknownItem:
     ReplaceItem: BARRIER
-    DisplayName: "&cUnknown Item {Type}"
+    DisplayName: "&c未知物品 {Type}"
     Lore:
-      - "&7Unable to parse item"
-      - "&7This is likely to be an item that"
-      - "&7does not exist in this version of Minecraft"
-  #Visit this page for all the languages that Minecraft offers
-  #https://loohpjames.com/minecraft/languages/
-  Language: en_us
-  #Use individual permissions for custom placeholders
-  #For example the first custom placeholder will have the permission
+      - "&7无法解析物品"
+      - "&7这很可能是一个"
+      - "&7在当前 Minecraft 版本中不存在的物品"
+  #本构建仅使用内置 zh_cn 中文语言文件，不再下载其他语言。
+  #如需自定义，可修改插件目录下 lang/languages/zh_cn.json。
+  #本构建仅使用内置 zh_cn 中文语言文件
+  Language: zh_cn
+  #是否让每个自定义占位符使用独立权限
+  #例如第一个自定义占位符的权限为
   #interactivechat.module.custom.1
   UseCustomPlaceholderPermissions: false
-  #The title of viewing a container inside an inventory view
-  ContainerViewTitle: "Container Contents"
-  #A list of private message commands on your server
-  #The plugin will attempt to parse placeholder inside these commands.
-  #This list is in REGEX, so you can do some more advanced matches.
+  #在背包界面中查看容器时的标题
+  ContainerViewTitle: "容器内容"
+  #服务器私聊命令列表
+  #插件会尝试解析这些命令中的占位符。
+  #此列表使用正则表达式，可以进行更高级的匹配。
   CommandsToParse:
     - "(?i)/emsg .*"
     - "(?i)/msg .*"
@@ -135,370 +136,370 @@ Settings:
     - "(?i)/r .*"
     - "(?i)/w .*"
     - "(?i)/whisper .*"
-  #A list of chat messages to ignore
-  #This list is in REGEX, so you can do some more advanced matches.
+  #要忽略的聊天消息列表
+  #此列表使用正则表达式，可以进行更高级的匹配。
   MessagesToIgnore:
     - ".*\\[.*IGNORE.*\\].*"
-  #Set the cooldown that is shared between all placeholders in the plugin (in seconds)
-  #Placeholders will not be parsed when a player is in cooldown
+  #设置插件中所有占位符共用的冷却时间（单位：秒）
+  #玩家处于冷却期间时不会解析占位符
   UniversalCooldown: 0
-  #Maximum Placeholders that can be used in one message will be cancelled if the limit is reached
-  #Put in -1 to disable the limit
+  #单条消息可使用的占位符数量上限；达到上限后将取消该消息
+  #设为 -1 可禁用上限
   MaxPlaceholders: -1
-  #Settings for situations where the plugin is unable to parse a placeholder
+  #无法解析占位符时的设置
   PlayerNotFound:
-    #Hover message settings
+    #悬停消息设置
     Hover:
-      #Add a hover message
+      #是否添加悬停消息
       Enable: true
-      #Text for the hover message
-      #Supports multiple lines
+      #悬停消息的文本
+      #支持多行
       Text:
-        - "&cUnable to parse placeholder.."
-    #Click action settings
+        - "&c无法解析占位符……"
+    #点击动作设置
     Click:
-      #Add a click action
+      #是否添加点击动作
       Enable: false
-      #The action to do when clicked
-      #List of actions:
-      #OPEN_URL
-      #OPEN_FILE
-      #RUN_COMMAND
-      #SUGGEST_COMMAND
-      #CHANGE_PAGE
-      #COPY_TO_CLIPBOARD
+      #点击后执行的动作
+      #动作列表：
+      #打开链接（OPEN_URL）
+      #打开文件（OPEN_FILE）
+      #执行命令（RUN_COMMAND）
+      #建议命令（SUGGEST_COMMAND）
+      #切换页面（CHANGE_PAGE）
+      #复制到剪贴板（COPY_TO_CLIPBOARD）
       Action: SUGGEST_COMMAND
-      #The value for the action above
-      #for example '/say yellow is her fav color' for the action RUN_COMMAND
+      #上述动作的取值
+      #例如，当动作为 RUN_COMMAND 时可填写 '/say yellow is her fav color'
       Value: ""
-    #Replace keyword settings
+    #替换关键词设置
     Replace:
-      #Whether the keyword should be replaced with another text
+      #是否将关键词替换为其他文本
       Enable: true
-      #The text to replace the keyword
-      #Use {Placeholder} for the name of the placeholder that was unable to be parsed
+      #用于替换关键词的文本
+      #使用 {Placeholder} 表示无法解析的占位符名称
       ReplaceText: '&c{Placeholder}&r'
   Hooks:
     EcoSetLoreOnMainThread: false
     ExcellentEnchantsStripEnchantments: false
 
     CraftEngineFontCompatibility:
-      # Restores missing Adventure font keys on raw CraftEngine bitmap glyphs.
-      # This is useful when another chat plugin has already converted an emoji/image
-      # into its glyph character, but the visible chat component lost its custom font.
+      # 恢复 CraftEngine 位图字形缺失的 Adventure 字体键。
+      # 当其他聊天插件已将表情/图片转换为其字形字符，
+      # 但显示出来的聊天组件丢失了自定义字体时，此项非常有用。
       Enabled: false
-      # Only glyphs from these CraftEngine bitmap fonts will be repaired.
-      # Example:
+      # 只会修复来自以下 CraftEngine 位图字体的字形。
+      # 示例：
       #   - minecraft:emojis
       Fonts: []
 
 Commands:
-  #Whether to make commands displayed in chat clickable
+  #是否让聊天中显示的命令可点击
   Enabled: true
-  #The formatting to trigger the command display function
+  #触发命令显示功能的格式
   Format: "[{Command}]"
-  #The text to replace the matched section of the message
-  #Use "{Command}" for the command
+  #替换消息中匹配部分的文本
+  #使用 {Command} 表示命令
   Text: "&b[&e{Command}&b]"
-  #What happens when the player clicks the command
-  #List of actions:
-  #RUN_COMMAND
-  #SUGGEST_COMMAND
+  #玩家点击命令时执行的操作
+  #动作列表：
+  #执行命令（RUN_COMMAND）
+  #建议命令（SUGGEST_COMMAND）
   Action: SUGGEST_COMMAND
   HoverMessage:
-    - "&eClick to use command!"
+    - "&e点击使用命令！"
 
 Chat:
-  #Convert alternate color code character
-  #Only one character is allowed, leave blank to disable this feature
+  #转换替代颜色代码字符
+  #仅允许一个字符，留空可禁用此功能
   TranslateAltColorCode: '&'
 
-  #Enable the mention title and sound
+  #是否启用提及时的标题和音效
   AllowMention: true
 
-  #Time until a player can be mentioned by the same player again
-  #In seconds
+  #同一玩家可以再次被同一人提及的间隔时间
+  #单位：秒
   MentionCooldown: 3
 
   DisableHere: false
   DisableEveryone: false
 
-  #The prefix to trigger a mention
+  #触发提及的前缀
   MentionPrefix: "@"
 
-  #The sound to play when a player is mentioned
-  #List of all sounds
+  #玩家被提及时播放的音效
+  #所有音效列表
   #https://hub.spigotmc.org/javadocs/spigot/org/bukkit/Sound.html
-  #.
-  #Alternatively you can use full resourceLocations on 1.13+
-  #Example: "minecraft:entity.player.levelup"
+  #
+  #1.13+ 也可以使用完整的资源位置
+  #示例："minecraft:entity.player.levelup"
   MentionedSound: ENTITY_EXPERIENCE_ORB_PICKUP
 
-  #The title to show when mentioned
-  #Blank to disable
-  MentionedTitle: "&c&lMentioned"
+  #被提及时显示的标题
+  #留空可禁用
+  MentionedTitle: "&c&l你被提及了"
 
-  #How long should the title be shown when mentioned
-  #Duration in seconds
+  #被提及时标题显示时长
+  #单位：秒
   MentionedTitleDuration: 1.5
 
-  #These are currently unused
-  UnknownPlayerMentionSubtitle: "&fSomeone had mentioned you in the chat!"
+  #以下两项当前未使用
+  UnknownPlayerMentionSubtitle: "&f有人在聊天中提到了你！"
   UnknownPlayerMentionActionbar: ""
 
-  #The subtitle and actionbar  to show when mentioned
-  #Note that actionbar might not work if your version of Minecraft does not support it
-  #Blank to disable
-  KnownPlayerMentionSubtitle: "&3%player_name% &fmentioned you in the chat!"
+  #被提及时显示的字幕和动作栏消息
+  #注意：如果你的 Minecraft 版本不支持动作栏，则可能无效
+  #留空可禁用
+  KnownPlayerMentionSubtitle: "&3%player_name% &f在聊天中提到了你！"
   KnownPlayerMentionActionbar: ""
 
-  #Use Advancement Grant Toast to show a message
-  #Only works on versions 1.12 or above
-  #Blank to disable
-  MentionToast: "&3%player_name% &fmentioned you!"
+  #是否使用进度达成弹窗显示消息
+  #仅支持 1.12 及以上版本
+  #留空可禁用
+  MentionToast: "&3%player_name% &f提到了你！"
 
-  #Use the bossbar to show a message (1.9+)
+  #是否使用 Boss 栏显示消息（1.9+）
   MentionBossBar:
-    #Blank to disable
-    Text: "&3%player_name% &fmentioned you!"
-    #Color of the bossbar if supported
-    #Accepted values:
-    #PURPLE
-    #PINK
-    #BLUE
-    #RED
-    #GREEN
-    #YELLOW
-    #WHITE
+    #留空可禁用
+    Text: "&3%player_name% &f提到了你！"
+    #Boss 栏颜色（如支持）
+    #可选值：
+    #紫色（PURPLE）
+    #粉色（PINK）
+    #蓝色（BLUE）
+    #红色（RED）
+    #绿色（GREEN）
+    #黄色（YELLOW）
+    #白色（WHITE）
     Color: "YELLOW"
-    #The style of the bossbar if supported
-    #PROGRESS
-    #NOTCHED_6
-    #NOTCHED_10
-    #NOTCHED_12
-    #NOTCHED_20
+    #Boss 栏样式（如支持）
+    #进度条（PROGRESS）
+    #6 格（NOTCHED_6）
+    #10 格（NOTCHED_10）
+    #12 格（NOTCHED_12）
+    #20 格（NOTCHED_20）
     Overlay: "PROGRESS"
-    #How long should the bossbar be shown when mentioned
-    #Duration in seconds
+    #被提及时 Boss 栏显示时长
+    #单位：秒
     Duration: 6.0
-    #The delay after the duration above before the bossbar is removed
-    #Delay in seconds
+    #Boss 栏显示结束后的移除延迟
+    #延迟单位：秒
     RemoveDelay: 0.5
 
-  #Highlight the mentioned playername for the player mentioned
-  #Use {MentionedPlayer} for the highlighted player name
+  #为被提及者高亮显示的玩家名称
+  #使用 {MentionedPlayer} 表示被高亮的玩家名称
   MentionHighlight: "&e{MentionedPlayer}"
-  #Highlight the mentioned playername for other players
-  #Use {MentionedPlayer} for the highlighted player name
+  #为其他玩家高亮显示的玩家名称
+  #使用 {MentionedPlayer} 表示被高亮的玩家名称
   MentionHighlightOthers: "&3{MentionedPlayer}"
 
-  #The text to show when the player mentioned hover over the highlighted text
-  #Use {Sender} and {Receiver}
+  #被提及者将鼠标悬停在关键词上时显示的文本
+  #可使用 {Sender} 和 {Receiver}
   MentionHoverText:
-    - "&b{Sender} mentioned you!"
+    - "&b{Sender} 提到了你！"
 
   UseBukkitDisplayName: true
   UseEssentialsNicknames: true
 
 ItemDisplay:
   Settings:
-    #How long should an item display be stored in memory after its creation
-    #This is in minutes
+    #物品展示创建后在内存中保存的时长
+    #单位：分钟
     Timeout: 5
-    #Hide lodestone compass position when sharing them
+    #分享磁石指南针时隐藏其位置
     HideLodestoneCompassPos: false
 
   Item:
-    #Enable players to show their items in main hand
+    #允许玩家展示主手中的物品
     Enabled: true
-    #The keyword to trigger the item display function (in regex)
+    #触发物品展示功能的关键词（正则表达式）
     Keyword: "(?i)\\[item\\]|\\[i\\]"
-    #The text to replace the keyword
-    #Special Placeholders:
-    #Use {Item} for item display name and {ItemDefaultName} for the default item name
-    #Use {Amount} for the item amount
-    Text: "&f[&f{Item} &bx{Amount}&f]"
-    #The text to replace the keyword when the player is only holding one item
+    #用于替换关键词的文本
+    #特殊占位符：
+    #使用 {Item} 表示物品显示名称，{ItemDefaultName} 表示物品默认名称
+    #使用 {Amount} 表示物品数量
+    Text: "&f[&f{Item} &b×{Amount}&f]"
+    #玩家只持有一个物品时替换关键词的文本
     SingularText: "&f[&f{Item}&f]"
-    #The title of the inventory view
-    InventoryTitle: "%player_name%'s Item"
-    #Cooldown of this placeholder in seconds
+    #背包界面的标题
+    InventoryTitle: "%player_name% 的物品"
+    #此占位符的冷却时间（秒）
     Cooldown: 0
-    #Enable the click GUI
+    #是否启用点击打开的 GUI
     GUIEnabled: true
-    #Enable the chat hover tooltip
+    #是否启用聊天悬停提示
     HoverEnabled: true
-    #Alternative hover message to show if HoverEnabled is false
-    #Leave blank to disable
+    #当 HoverEnabled 为 false 时显示的替代悬停消息
+    #留空可禁用
     AlternativeHoverMessage:
       - ""
-    #The item used for the frame of the Item GUI
+    #物品 GUI 边框使用的物品
     Frame:
       Primary: BLACK_STAINED_GLASS_PANE
       Secondary: WHITE_STAINED_GLASS_PANE
-    #Preview shared maps instead of showing the item itself
+    #是否预览共享的地图，而不是只显示物品本身
     PreviewMaps: true
     EmptyItemSettings:
-      #Whether players are allowed to show an empty hand
+      #是否允许玩家展示空手
       AllowAir: true
-      #Message to send when AllowAir is false and a player tried to show nothing
-      DisallowMessage: "&cYou have nothing to show! Try holding something in your hand!"
-    #This name is used to identify your placeholder
-    #It must be a non-regex form of your keyword and should satisfy the regex of your keyword
+      #当 AllowAir 为 false 且玩家尝试展示空手时发送的提示
+      DisallowMessage: "&c你身上没有可展示的物品！请先手持物品！"
+    #此名称用于标识占位符
+    #它必须是不含正则表达式的关键词形式，并且应匹配你的关键词正则
     Name: "[item]"
-    #This description is used when listing placeholders 
-    Description: "&aShow the Item you are holding in the chat!"
+    #列出占位符时显示的说明
+    Description: "&a在聊天中展示你手中持有的物品！"
 
     HoverableItemsTranslation:
-      #Whether to make all chat message item tooltips clickable (e.g. death messages, give command results)
-      #Only have an effect if GUIEnabled is enabled above
+      #是否让聊天消息中的所有物品提示都可点击（例如死亡消息、give 命令结果）
+      #仅当以上 GUIEnabled 启用时才有效
       Enabled: true
-      #The title of the inventory view
-      InventoryTitle: "Item Preview"
+      #背包界面的标题
+      InventoryTitle: "物品预览"
 
   Inventory:
-    #Enable players to show their inventory
+    #允许玩家展示自己的背包
     Enabled: true
-    #The keyword to trigger the inventory display function (in regex)
+    #触发背包展示功能的关键词（正则表达式）
     Keyword: "(?i)\\[inv\\]|\\[inventory\\]"
-    #The text to replace the keyword
-    Text: "&f[&b%player_name%'s Inventory&f]"
-    #The title of the inventory view
-    InventoryTitle: "%player_name%'s Inventory"
-    #Cooldown of this placeholder in seconds
+    #用于替换关键词的文本
+    Text: "&f[&b%player_name% 的背包&f]"
+    #背包界面的标题
+    InventoryTitle: "%player_name% 的背包"
+    #此占位符的冷却时间（秒）
     Cooldown: 0
-    #Which inventory sharing layout do you want as default
-    #Currently there is layout 0 and layout 1
+    #默认使用哪种背包分享布局
+    #目前提供布局 0 和布局 1
     Layout: 0
-    #The item display text of the skull
+    #玩家头颅上显示的文字
     SkullDisplayName: "&e%player_name%"
-    #The item used for the frame of the Inventory GUI
+    #背包 GUI 边框使用的物品
     Frame:
       Primary: BLACK_STAINED_GLASS_PANE
       Secondary: WHITE_STAINED_GLASS_PANE
-    #Hover Message
+    #悬停消息
     HoverMessage:
-      - "&bClick to view!"
-    #This name is used to identify your placeholder
-    #It must be a non-regex form of your keyword and should satisfy the regex of your keyword
+      - "&b点击查看！"
+    #此名称用于标识占位符
+    #它必须是不含正则表达式的关键词形式，并且应匹配你的关键词正则
     Name: "[inv]"
-    #This description is used when listing placeholders 
-    Description: "&bShow your Inventory in the chat!"
+    #列出占位符时显示的说明
+    Description: "&b在聊天中展示你的背包！"
 
   EnderChest:
-    #Enable players to show their ender chest
+    #允许玩家展示自己的末影箱
     Enabled: true
-    #The keyword to trigger the ender chest display function (in regex)
+    #触发末影箱展示功能的关键词（正则表达式）
     Keyword: "(?i)\\[ender\\]|\\[e\\]"
-    #The text to replace the keyword
-    Text: "&f[&d%player_name%'s Ender Chest&f]"
-    #The title of the ender chest inventory view
-    InventoryTitle: "%player_name%'s Ender Chest"
-    #Cooldown of this placeholder in seconds
+    #用于替换关键词的文本
+    Text: "&f[&d%player_name% 的末影箱&f]"
+    #末影箱界面的标题
+    InventoryTitle: "%player_name% 的末影箱"
+    #此占位符的冷却时间（秒）
     Cooldown: 0
-    #Hover Message
+    #悬停消息
     HoverMessage:
-      - "&bClick to view!"
-    #This name is used to identify your placeholder
-    #It must be a non-regex form of your keyword and should satisfy the regex of your keyword
+      - "&b点击查看！"
+    #此名称用于标识占位符
+    #它必须是不含正则表达式的关键词形式，并且应匹配你的关键词正则
     Name: "[ender]"
-    #This description is used when listing placeholders 
-    Description: "&dShow your Ender Chest in the chat!"
+    #列出占位符时显示的说明
+    Description: "&d在聊天中展示你的末影箱！"
 
 Player:
-  #Let InteractiveChat handle all player names that appears in chat (literally ALL)
+  #让 InteractiveChat 处理聊天中出现的所有玩家名称（字面意义上的所有）
   UsePlayerNameInteraction: true
-  #Let InteractiveChat override original hover/click events with its own hover/click events
-  #If it is set to false, the original hover/click event will take priority
-  #Meaning InteractiveChat player name interaction won't be applied
+  #让 InteractiveChat 用自己的悬停/点击事件覆盖原有事件
+  #如果设为 false，将优先使用原有悬停/点击事件
+  #这意味着 InteractiveChat 的玩家名称交互不会生效
   OverrideOriginal:
     HoverEvent: true
     ClickEvent: true
-  #Whether names have to be capitalized correctly to be replaced
+  #替换玩家名称时是否区分大小写
   CaseSensitive: true
   Hover:
-    #Add a hover message to all player names in chat
+    #为聊天中的所有玩家名称添加悬停消息
     Enable: true
-    #The text to show in the hover message
-    #Supports multiple lines
+    #悬停消息中显示的文本
+    #支持多行
     Text:
-      - '&aWorld: &7%player_world%'
-      - '&eBiome: &6%player_biome_capitalized%'
-      - '&cHealth: %player_health_rounded%&7/%player_max_health_rounded%'
-      - '&bPing: &7%player_colored_ping% &bms'
+      - '&a世界：&7%player_world%'
+      - '&e生物群系：&6%player_biome_capitalized%'
+      - '&c生命值：%player_health_rounded%&7/%player_max_health_rounded%'
+      - '&b延迟：&7%player_colored_ping% &bms'
   Click:
-    #Add a click action to all player names in chat
+    #为聊天中的所有玩家名称添加点击动作
     Enable: true
-    #The action to do when a player name is clicked
-    #List of actions:
-    #OPEN_URL
-    #OPEN_FILE
-    #RUN_COMMAND
-    #SUGGEST_COMMAND
-    #CHANGE_PAGE
-    #COPY_TO_CLIPBOARD
+    #玩家点击玩家名称时执行的动作
+    #动作列表：
+    #打开链接（OPEN_URL）
+    #打开文件（OPEN_FILE）
+    #执行命令（RUN_COMMAND）
+    #建议命令（SUGGEST_COMMAND）
+    #切换页面（CHANGE_PAGE）
+    #复制到剪贴板（COPY_TO_CLIPBOARD）
     Action: SUGGEST_COMMAND
-    #The value for the action above
-    #for example '/say yellow is her fav color' for the action RUN_COMMAND
+    #上述动作的取值
+    #例如，当动作为 RUN_COMMAND 时可填写 '/say yellow is her fav color'
     Value: "/msg %player_name% "
 
 TabCompletion:
-  #This option is only used on 1.19.1+
+  #此选项仅适用于 1.19.1+
   ChatTabCompletions:
     Enabled: true
-  #This only works on command tab completions
-  #Doesn't work on chat tab completions or on versions on or below 1.12.2
+  #仅对命令的 Tab 补全有效
+  #对聊天 Tab 补全或 1.12.2 及以下版本无效
   PlayerNameToolTip:
     Enabled: true
     ToolTip: "%vault_prefix%%player_name%"
 
-#Note that all settings have to be present even if they are set to false
+#注意：即使设置为 false，也必须保留所有配置项
 CustomPlaceholders:
   '1':
-    #Should the placeholders be parsed as the message sender or the message receiver
-    #Either 'sender' or 'viewer'
+    #占位符应按消息发送者还是接收者的身份解析
+    #可选值为 'sender' 或 'viewer'
     ParsePlayer: sender
-    #The keyword to look for in the chat (in regex)
+    #在聊天中查找的关键词（正则表达式）
     Keyword: "(?i)\\[money\\]|\\[m\\]"
-    #Whether to parse placeholders in the keyword text
+    #是否解析关键词文本中的占位符
     ParseKeyword: false
-    #Cooldown of this placeholder in seconds
+    #此占位符的冷却时间（秒）
     Cooldown: 0
-    #Hover message settings
+    #悬停消息设置
     Hover:
-      #Add a hover message
+      #是否添加悬停消息
       Enable: true
-      #Text for the hover message
-      #Supports multiple lines
+      #悬停消息的文本
+      #支持多行
       Text:
-        - "&6%player_name%'s Balance: \\$%vault_eco_balance_commas%"
-    #Click action settings
+        - "&6%player_name% 的余额：\\$%vault_eco_balance_commas%"
+    #点击动作设置
     Click:
-      #Add a click action
+      #是否添加点击动作
       Enable: true
-      #The action to do when clicked
-      #List of actions:
-      #OPEN_URL
-      #OPEN_FILE
-      #RUN_COMMAND
-      #SUGGEST_COMMAND
-      #CHANGE_PAGE
-      #COPY_TO_CLIPBOARD
+      #点击后执行的动作
+      #动作列表：
+      #打开链接（OPEN_URL）
+      #打开文件（OPEN_FILE）
+      #执行命令（RUN_COMMAND）
+      #建议命令（SUGGEST_COMMAND）
+      #切换页面（CHANGE_PAGE）
+      #复制到剪贴板（COPY_TO_CLIPBOARD）
       Action: SUGGEST_COMMAND
-      #The value for the action above
-      #for example '/say yellow is her fav color' for the action RUN_COMMAND
+      #上述动作的取值
+      #例如，当动作为 RUN_COMMAND 时可填写 '/say yellow is her fav color'
       Value: "/pay %player_name% "
-    #Replace keyword settings
+    #替换关键词设置
     Replace:
-      #Whether the keyword should be replaced with another text
+      #是否将关键词替换为其他文本
       Enable: true
-      #The text to replace the keyword
-      ReplaceText: "[%player_name%'s Balance]"
-    #This name is used to identify your placeholder
-    #It must be a non-regex form of your keyword and should satisfy the regex of your keyword
+      #用于替换关键词的文本
+      ReplaceText: "[%player_name% 的余额]"
+    #此名称用于标识占位符
+    #它必须是不含正则表达式的关键词形式，并且应匹配你的关键词正则
     Name: "[money]"
-    #This description is used when listing placeholders 
-    Description: "&eShow the amount of money you have in the chat!"
+    #列出占位符时显示的说明
+    Description: "&e在聊天中展示你拥有的金钱数量！"
   '2':
     ParsePlayer: viewer
     Keyword: "(?i)\\[loohpjames\\]"
@@ -507,8 +508,8 @@ CustomPlaceholders:
     Hover:
       Enable: true
       Text:
-        - "&eVisit the author's website!"
-        - "&bClick me!"
+        - "&e访问作者网站！"
+        - "&b点我！"
     Click:
       Enable: true
       Action: OPEN_URL
@@ -517,7 +518,7 @@ CustomPlaceholders:
       Enable: true
       ReplaceText: "&3&lLoohp&6&lJames"
     Name: "[loohpjames]"
-    Description: "&eLink to author's website!"
+    Description: "&e作者的网站链接！"
   '3':
     ParsePlayer: sender
     Keyword: "(?i)\\[gametime\\]"
@@ -534,7 +535,7 @@ CustomPlaceholders:
       Enable: true
       ReplaceText: "%player_world_time_24%"
     Name: "[gametime]"
-    Description: "&eShows the current time of the world you are in!"
+    Description: "&e显示你所在世界的当前时间！"
   '4':
     ParsePlayer: viewer
     Keyword: "(?i)\\[match: *([^\\[\\]]*)\\]"
@@ -552,7 +553,7 @@ CustomPlaceholders:
       Enable: true
       ReplaceText: "&b[&e$1&b]"
     Name: "[match:<Text>]"
-    Description: "&eExample of using Regex matching groups Text"
+    Description: "&e使用正则表达式匹配组文本的示例"
   '5':
     ParsePlayer: sender
     Keyword: "(?i)\\[time\\]"
@@ -569,7 +570,7 @@ CustomPlaceholders:
       Enable: true
       ReplaceText: '%server_time_dd/MM/yyyy HH:mm:ss zzz%'
     Name: "[time]"
-    Description: "&eShows the current time of the server in the real world!"
+    Description: "&e显示服务器所在现实世界的当前时间！"
   '6':
     ParsePlayer: sender
     Keyword: "(?i)\\[pos\\]"
@@ -584,9 +585,9 @@ CustomPlaceholders:
       Value: ''
     Replace:
       Enable: true
-      ReplaceText: '&bWorld: &f%player_world% &eX:&f%player_x% &eY:&f%player_y% &eZ:&f%player_z%'
+      ReplaceText: '&b世界：&f%player_world% &eX:&f%player_x% &eY:&f%player_y% &eZ:&f%player_z%'
     Name: "[pos]"
-    Description: "&eShows your current position!"
+    Description: "&e显示你当前的位置！"
   '7':
     ParsePlayer: sender
     Keyword: "(?i)\\[ping\\]"
@@ -603,4 +604,4 @@ CustomPlaceholders:
       Enable: true
       ReplaceText: '%player_colored_ping% &bms'
     Name: "[ping]"
-    Description: "&eShows your current ping!"
+    Description: "&e显示你当前的延迟！"

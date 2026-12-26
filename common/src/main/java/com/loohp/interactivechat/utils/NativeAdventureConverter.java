@@ -156,9 +156,9 @@ public class NativeAdventureConverter {
 
     private static RuntimeException error(Throwable e) {
         if (!hasNativeAdventureImplementation) {
-            return new RuntimeException("There is no native adventure implementation on this platform", e);
+            return new RuntimeException("此平台没有原生 Adventure 实现", e);
         } else {
-            return new RuntimeException("There is an error when converting to native adventure components", e);
+            return new RuntimeException("转换为原生 Adventure 组件时出错", e);
         }
     }
 

@@ -40,8 +40,6 @@ import org.json.simple.JSONObject;
 import org.json.simple.parser.JSONParser;
 
 import java.io.BufferedReader;
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.InputStreamReader;
@@ -64,9 +62,8 @@ public class LanguageUtils {
     private static final Map<Plugin, Map<String, Map<String, String>>> pluginTranslations = new ConcurrentHashMap<>();
     private static final AtomicBoolean lock = new AtomicBoolean(false);
 
-    @SuppressWarnings("unchecked")
     public static void loadTranslations(String language) {
-        Bukkit.getConsoleSender().sendMessage(ChatColor.GREEN + "[InteractiveChat] Loading languages...");
+        Bukkit.getConsoleSender().sendMessage(ChatColor.GREEN + "[InteractiveChat] 正在加载中文语言文件...");
         Scheduler.runTaskAsynchronously(InteractiveChat.plugin, () -> {
             while (lock.get()) {
                 try {
@@ -81,53 +78,47 @@ public class LanguageUtils {
                 File langFileFolder = new File(langFolder, "languages");
                 langFileFolder.mkdirs();
 
-                // This build is offline-only. Prefer language files supplied in the
-                // data folder and otherwise read en_us directly from the server jar.
-                loadLocalTranslations(langFileFolder, language);
-                if (!translations.containsKey("en_us")) {
-                    loadServerLanguage(langFileFolder, "en_us");
-                }
-                if (!language.equals("en_us") && !translations.containsKey(language)) {
-                    loadServerLanguage(langFileFolder, language);
+                translations.clear();
+                loadLocalTranslations(langFileFolder);
+                if (!translations.containsKey("zh_cn")) {
+                    loadBundledTranslation(langFileFolder);
                 }
                 if (translations.isEmpty()) {
-                    Bukkit.getConsoleSender().sendMessage(ChatColor.YELLOW + "[InteractiveChat] No local language files were found.");
-                }
-
-                for (Map<String, Map<String, String>> pluginLanguageMapping : pluginTranslations.values()) {
-                    for (Entry<String, Map<String, String>> entry : pluginLanguageMapping.entrySet()) {
-                        String lang = entry.getKey();
-                        Map<String, String> mapping = entry.getValue();
-                        Map<String, String> existingMapping = translations.get(lang);
-                        if (existingMapping == null) {
-                            translations.put(lang, new HashMap<>(mapping));
-                        } else {
-                            existingMapping.putAll(mapping);
+                    Bukkit.getConsoleSender().sendMessage(ChatColor.RED + "[InteractiveChat] 找不到可用的 zh_cn 中文语言文件");
+                } else {
+                    Map<String, String> chinese = translations.get("zh_cn");
+                    for (Map<String, Map<String, String>> pluginLanguageMapping : pluginTranslations.values()) {
+                        Map<String, String> mapping = pluginLanguageMapping.get("zh_cn");
+                        if (mapping != null) {
+                            chinese.putAll(mapping);
                         }
                     }
+                    Bukkit.getConsoleSender().sendMessage(ChatColor.GREEN + "[InteractiveChat] 中文语言文件加载完成，共 " + chinese.size() + " 项。");
                 }
-                Bukkit.getConsoleSender().sendMessage(ChatColor.GREEN + "[InteractiveChat] Loaded all " + translations.size() + " languages!");
             } catch (Exception e) {
-                Bukkit.getConsoleSender().sendMessage(ChatColor.RED + "[InteractiveChat] Unable to setup languages");
+                Bukkit.getConsoleSender().sendMessage(ChatColor.RED + "[InteractiveChat] 加载中文语言文件失败");
                 e.printStackTrace();
             }
             lock.set(false);
         });
     }
 
-    private static void loadLocalTranslations(File langFileFolder, String language) {
-        File[] files = langFileFolder.listFiles();
-        if (files == null) {
-            return;
+    private static void loadLocalTranslations(File langFileFolder) {
+        File chineseJson = new File(langFileFolder, "zh_cn.json");
+        File chineseLang = new File(langFileFolder, "zh_cn.lang");
+        if (chineseJson.exists()) {
+            loadMappingFile(chineseJson);
+        } else if (chineseLang.exists()) {
+            loadMappingFile(chineseLang);
         }
-        String langRegex = "(en_us|" + Pattern.quote(language) + ")";
-        for (File file : files) {
-            try {
-                if (file.getName().matches("^" + langRegex + ".json$")) {
-                    InputStreamReader reader = new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8);
+    }
+
+    private static void loadMappingFile(File file) {
+        try {
+            Map<String, String> mapping = new HashMap<>();
+            if (file.getName().endsWith(".json")) {
+                try (InputStreamReader reader = new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8)) {
                     JSONObject json = (JSONObject) new JSONParser().parse(reader);
-                    reader.close();
-                    Map<String, String> mapping = new HashMap<>();
                     for (Object obj : json.keySet()) {
                         try {
                             String key = (String) obj;
@@ -135,72 +126,37 @@ public class LanguageUtils {
                         } catch (Exception e) {
                         }
                     }
-                    translations.put(file.getName().substring(0, file.getName().lastIndexOf(".")), mapping);
-                } else if (file.getName().matches("^" + langRegex + ".lang$")) {
-                    BufferedReader br = new BufferedReader(new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8));
-                    Map<String, String> mapping = new HashMap<>();
+                }
+            } else {
+                try (BufferedReader br = new BufferedReader(new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8))) {
                     br.lines().forEach(line -> {
                         if (line.contains("=")) {
                             mapping.put(line.substring(0, line.indexOf("=")), line.substring(line.indexOf("=") + 1));
                         }
                     });
-                    br.close();
-                    translations.put(file.getName().substring(0, file.getName().lastIndexOf(".")), mapping);
                 }
-            } catch (Exception e) {
-                Bukkit.getConsoleSender().sendMessage(ChatColor.RED + "[InteractiveChat] Unable to load " + file.getName());
-                e.printStackTrace();
             }
-        }
-    }
-
-    private static void loadServerLanguage(File langFileFolder, String language) {
-        String fileName = language + ".json";
-        byte[] data = readServerResource("assets/minecraft/lang/" + fileName);
-        if (data == null) {
-            return;
-        }
-        try {
-            FileUtils.copy(new ByteArrayInputStream(data), new File(langFileFolder, fileName));
-            loadLocalTranslations(langFileFolder, language);
+            if (!mapping.isEmpty()) {
+                translations.put("zh_cn", mapping);
+            }
         } catch (Exception e) {
-            Bukkit.getConsoleSender().sendMessage(ChatColor.RED + "[InteractiveChat] Unable to load server language file " + language);
+            Bukkit.getConsoleSender().sendMessage(ChatColor.RED + "[InteractiveChat] 无法读取中文语言文件 " + file.getName());
             e.printStackTrace();
         }
     }
 
-    private static byte[] readServerResource(String path) {
-        try (java.io.InputStream input = LanguageUtils.class.getClassLoader().getResourceAsStream(path)) {
-            if (input != null) {
-                return readAll(input);
+    private static void loadBundledTranslation(File langFileFolder) {
+        File target = new File(langFileFolder, "zh_cn.json");
+        try (java.io.InputStream input = LanguageUtils.class.getClassLoader().getResourceAsStream("lang/languages/zh_cn.json")) {
+            if (input == null) {
+                return;
             }
-        } catch (Exception ignored) {
+            FileUtils.copy(input, target);
+            loadLocalTranslations(langFileFolder);
+        } catch (Exception e) {
+            Bukkit.getConsoleSender().sendMessage(ChatColor.RED + "[InteractiveChat] 无法释放内置中文语言文件");
+            e.printStackTrace();
         }
-        try {
-            java.net.URL location = Bukkit.getServer().getClass().getProtectionDomain().getCodeSource().getLocation();
-            if (location != null && "file".equals(location.getProtocol())) {
-                try (java.util.zip.ZipFile zip = new java.util.zip.ZipFile(new File(location.toURI()))) {
-                    java.util.zip.ZipEntry entry = zip.getEntry(path);
-                    if (entry != null) {
-                        try (java.io.InputStream input = zip.getInputStream(entry)) {
-                            return readAll(input);
-                        }
-                    }
-                }
-            }
-        } catch (Throwable ignored) {
-        }
-        return null;
-    }
-
-    private static byte[] readAll(java.io.InputStream input) throws java.io.IOException {
-        ByteArrayOutputStream output = new ByteArrayOutputStream();
-        byte[] buffer = new byte[8192];
-        int read;
-        while ((read = input.read(buffer)) != -1) {
-            output.write(buffer, 0, read);
-        }
-        return output.toByteArray();
     }
     public synchronized static void clearPluginTranslations(Plugin plugin) {
         pluginTranslations.remove(plugin);
@@ -322,18 +278,13 @@ public class LanguageUtils {
 
     public static TranslationResult getTranslation(String translationKey, String language) {
         try {
-            Map<String, String> mapping = translations.get(language);
-            if (language.equals("en_us")) {
-                String result = mapping.getOrDefault(translationKey, translationKey);
-                boolean hasTranslation = mapping.containsKey(translationKey);
-                return new TranslationResult(result, hasTranslation);
-            } else if (mapping == null) {
-                return getTranslation(translationKey, "en_us");
-            } else {
-                String result = mapping.getOrDefault(translationKey, getTranslation(translationKey, "en_us").getResult());
-                boolean hasTranslation = mapping.containsKey(translationKey);
-                return new TranslationResult(result, hasTranslation);
+            Map<String, String> mapping = translations.get("zh_cn");
+            if (mapping == null) {
+                return new TranslationResult(translationKey, false);
             }
+            String result = mapping.getOrDefault(translationKey, translationKey);
+            boolean hasTranslation = mapping.containsKey(translationKey);
+            return new TranslationResult(result, hasTranslation);
         } catch (Exception e) {
             return new TranslationResult(translationKey, false);
         }

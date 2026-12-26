@@ -37,7 +37,7 @@ public class ZipUtils {
                 File file = new File(target, entry.getName());
 
                 if (!file.toPath().normalize().startsWith(target.toPath())) {
-                    throw new IOException("Bad zip entry");
+                    throw new IOException("无效的 ZIP 条目");
                 }
 
                 if (entry.isDirectory()) {

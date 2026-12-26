@@ -146,7 +146,7 @@ public class CustomPlaceholder extends ICPlaceholder {
                     return clickEventAction;
                 }
             }
-            throw new IllegalArgumentException("Unknown ClickEventAction: " + id);
+            throw new IllegalArgumentException("未知的 ClickEventAction：" + id);
         }
     }
 

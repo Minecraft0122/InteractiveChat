@@ -317,7 +317,7 @@ public class InteractiveChatComponentSerializer {
 
         @Override
         public @NotNull Builder toBuilder() {
-            throw new UnsupportedOperationException("The InteractiveChatLegacyComponentSerializer cannot be turned into a builder");
+            throw new UnsupportedOperationException("InteractiveChatLegacyComponentSerializer 无法转换为 Builder");
         }
 
         @Override
@@ -387,7 +387,7 @@ public class InteractiveChatComponentSerializer {
 
         @Override
         public @NotNull Builder toBuilder() {
-            throw new UnsupportedOperationException("The InteractiveChatGsonComponentSerializer cannot be turned into a builder");
+            throw new UnsupportedOperationException("InteractiveChatGsonComponentSerializer 无法转换为 Builder");
         }
 
     }

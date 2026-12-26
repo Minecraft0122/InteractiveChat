@@ -1,32 +1,32 @@
-#Do not change this value
+#请勿更改此值
 ConfigVersion: "${project.version}"
 
 Settings:
-  #Internal migration marker. Leave this at true.
+  #内部迁移标记，请保持为 true。
   SignedChatFixesApplied: true
-  #Make sure this setting is the same on all servers in your network
+  #请确保网络中的所有服务器使用相同设置
   UseAccurateSenderParser: true
 
   TagEveryIdentifiableMessage: false
 
-  #Handle messages from the Proxy
-  #You probably won't want to touch this
+  #处理来自代理的消息
+  #通常不需要修改此项
   HandleProxyMessage: true
 
-  #All types
-  # CHAT - Player's chat messages
-  # SYSTEM_CHAT - Server's messages
-  # TITLE
-  # ACTIONBAR
+  #所有类型
+  # CHAT - 玩家聊天消息
+  # SYSTEM_CHAT - 服务器消息
+  # TITLE - 标题
+  # ACTIONBAR - 动作栏
   HandlePacketType:
     - CHAT
     - SYSTEM_CHAT
     - TITLE
     - ACTIONBAR
 
-  #A list of private message commands on your server
-  #The plugin will attempt to parse placeholder inside these commands.
-  #This list is in REGEX, so you can do some more advanced matches.
+  #服务器私聊命令列表
+  #插件会尝试解析这些命令中的占位符。
+  #此列表使用正则表达式，可以进行更高级的匹配。
   CommandsToParse:
     - "(?i)/emsg .*"
     - "(?i)/msg .*"
@@ -36,10 +36,10 @@ Settings:
     - "(?i)/w .*"
     - "(?i)/whisper .*"
 
-  #You might want to adjust this option if you have other plugins listening to the chat
-  #And it is interfering with InteractiveChat's placeholders
-  #For Velocity (numerically higher is called earlier):
-  #DEFAULT (FIRST) or any number between -32768 and 32767
-  #For BungeeCord:
-  #DEFAULT (LOWEST) or LOWEST, LOW, NORMAL, HIGH, HIGHEST
+  #如果其他聊天插件也在监听聊天并干扰 InteractiveChat 的占位符，
+  #可以尝试调整此选项
+  #Velocity（数值越大越早执行）：
+  #DEFAULT（FIRST）或 -32768 至 32767 之间的任意数值
+  #BungeeCord：
+  #DEFAULT（LOWEST）或 LOWEST、LOW、NORMAL、HIGH、HIGHEST
   ChatEventPriority: DEFAULT

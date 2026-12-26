@@ -69,7 +69,7 @@ public class DynmapListener implements Listener {
             if (event.getPlugin().getName().equalsIgnoreCase("dynmap")) {
                 Scheduler.runTaskLater(InteractiveChat.plugin, () -> {
                     _init_();
-                    Bukkit.getServer().getConsoleSender().sendMessage(ChatColor.LIGHT_PURPLE + "[InteractiveChat] InteractiveChat has injected into Dynmap!");
+                    Bukkit.getServer().getConsoleSender().sendMessage(ChatColor.LIGHT_PURPLE + "[InteractiveChat] InteractiveChat 已注入 Dynmap!");
                 }, 100);
             }
         }

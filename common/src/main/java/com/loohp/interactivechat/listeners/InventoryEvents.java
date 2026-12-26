@@ -126,7 +126,7 @@ public class InventoryEvents implements Listener {
                         } else {
                             dis.spigot().setPages(pages);
                         }
-                        dis.setTitle("Temp Book");
+                        dis.setTitle("临时书籍");
                         dis.setAuthor("InteractiveChat");
                         book.setItemMeta(dis);
                         InteractiveChat.viewingInv1.remove(player.getUniqueId());

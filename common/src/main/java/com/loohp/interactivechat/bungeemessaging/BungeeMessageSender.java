@@ -117,7 +117,7 @@ public class BungeeMessageSender {
         }
 
         if (InteractiveChat.pluginMessagePacketVerbose) {
-            Bukkit.getConsoleSender().sendMessage("IC Outbound - ID " + packetId + " via " + player.getName());
+            Bukkit.getConsoleSender().sendMessage("IC 出站 - ID " + packetId + " via " + player.getName());
         }
 
         int packetNumber = random.nextInt();
@@ -144,7 +144,7 @@ public class BungeeMessageSender {
 
     public static boolean forwardCustomData(long time, String channel, byte[] data) throws Exception {
         if (!VALID_CUSTOM_CHANNEL.matcher(channel).matches()) {
-            throw new IllegalArgumentException("Channel name must satisfy this pattern " + VALID_CUSTOM_CHANNEL.pattern());
+            throw new IllegalArgumentException("通道名称必须符合此正则：" + VALID_CUSTOM_CHANNEL.pattern());
         }
         ByteArrayDataOutput out = ByteStreams.newDataOutput();
         DataTypeIO.writeString(out, channel, StandardCharsets.UTF_8);

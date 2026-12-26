@@ -113,7 +113,7 @@ public abstract class ICPlaceholder {
         try {
             return Pattern.compile(result);
         } catch (PatternSyntaxException e) {
-            new RuntimeException("This error will NOT affect the functionally of this plugin, however, please still report this to InteractiveChat as we would like to study this! (Original Pattern: \"" + regex + "\")", e).printStackTrace();
+            new RuntimeException("此错误不会影响插件功能，但仍请向 InteractiveChat 反馈，以便我们研究！（原始正则：\"" + regex + "\")", e).printStackTrace();
             return pattern;
         }
     }

@@ -52,7 +52,7 @@ import java.util.Map.Entry;
 public class GUIMain {
 
     public static void launch(String[] args) {
-        String title = "InteractiveChat Tools";
+        String title = "InteractiveChat 工具";
         try {
             UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
             YamlFile pluginYaml = new YamlFile();
@@ -67,14 +67,14 @@ public class GUIMain {
 
             title = pluginName + " v" + version + " Tools";
 
-            String message = "<html><center><b>You are running " + pluginName + " v" + version + "</b><br>" +
-                "Select one of the tools below<html/>";
+            String message = "<html><center><b>你正在运行 " + pluginName + " v" + version + "</b><br>" +
+                "请选择下方工具<html/>";
 
             JLabel messageLabel = createLabel(message, 15);
             messageLabel.setHorizontalAlignment(SwingConstants.CENTER);
 
             main: while (true) {
-                int input = JOptionPane.showOptionDialog(null, messageLabel, title, JOptionPane.DEFAULT_OPTION, JOptionPane.INFORMATION_MESSAGE, icon, new Object[] {"Validate Plugin Configs", "Generate Default Configs", "Visit Links"}, null);
+                int input = JOptionPane.showOptionDialog(null, messageLabel, title, JOptionPane.DEFAULT_OPTION, JOptionPane.INFORMATION_MESSAGE, icon, new Object[] {"验证插件配置", "生成默认配置", "访问链接"}, null);
                 switch (input) {
                     case 0:
                         validConfigs(title, icon);
@@ -94,12 +94,12 @@ public class GUIMain {
             PrintWriter pw = new PrintWriter(sw);
             e.printStackTrace(pw);
             Toolkit.getDefaultToolkit().beep();
-            JOptionPane.showMessageDialog(null, createLabel("An error occurred!\n" + sw, 13, Color.RED), title, JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(null, createLabel("发生错误！\n" + sw, 13, Color.RED), title, JOptionPane.ERROR_MESSAGE);
         }
     }
 
     protected static void visitLinks(String title, Icon icon) throws URISyntaxException, IOException {
-        int input = JOptionPane.showOptionDialog(null, createLabel("Visit links through buttons below!", 15), title, JOptionPane.DEFAULT_OPTION, JOptionPane.INFORMATION_MESSAGE, icon, new Object[] {"SpigotMC", "GitHub", "Discord Server", "Build Server"}, null);
+        int input = JOptionPane.showOptionDialog(null, createLabel("请点击下方按钮访问链接！", 15), title, JOptionPane.DEFAULT_OPTION, JOptionPane.INFORMATION_MESSAGE, icon, new Object[] {"SpigotMC", "GitHub", "Discord 服务器", "构建服务器"}, null);
         if (Desktop.isDesktopSupported()) {
             Desktop dt = Desktop.getDesktop();
             switch (input) {
@@ -127,7 +127,7 @@ public class GUIMain {
             folder = new File("InteractiveChatBungee");
             if (!folder.exists() || !folder.isDirectory()) {
                 Toolkit.getDefaultToolkit().beep();
-                JOptionPane.showMessageDialog(null, createLabel("Error: Plugin folder not found", 15, Color.RED), title, JOptionPane.ERROR_MESSAGE, icon);
+                JOptionPane.showMessageDialog(null, createLabel("错误：未找到插件文件夹", 15, Color.RED), title, JOptionPane.ERROR_MESSAGE, icon);
                 return;
             }
         }
@@ -141,13 +141,13 @@ public class GUIMain {
                 results.put(file, validateConfigurationSection("", yaml));
             }
         }
-        StringBuilder message = new StringBuilder("Validation Results: (Plugin Folder: " + folder.getAbsolutePath() + ")\n");
+        StringBuilder message = new StringBuilder("验证结果：（插件文件夹：" + folder.getAbsolutePath() + ")\n");
         for (Entry<File, List<String>> entry : results.entrySet()) {
             String fileName = entry.getKey().getName();
             List<String> errors = entry.getValue();
             message.append("\n").append(fileName).append(": ");
             if (errors.isEmpty()) {
-                message.append("Valid!\n");
+                message.append("有效！\n");
             } else {
                 message.append("\n");
                 for (String error : errors) {
@@ -155,7 +155,7 @@ public class GUIMain {
                 }
             }
         }
-        message.append("\nNote that a valid config doesn't mean REGEX are valid.");
+        message.append("\n注意：配置有效并不代表正则表达式一定有效。");
         JOptionPane.showMessageDialog(null, createLabel(message.toString(), 13), title, JOptionPane.INFORMATION_MESSAGE, icon);
     }
 
@@ -170,17 +170,17 @@ public class GUIMain {
                         errors.addAll(validateConfigurationSection(path, (ConfigurationSection) value));
                     }
                 } catch (Throwable e) {
-                    errors.add("Failed to parse option around: " + path);
+                    errors.add("解析以下配置项时失败：" + path);
                 }
             }
         } catch (Throwable e) {
-            errors.add("Failed to parse option around: " + currentPath);
+            errors.add("解析以下配置项时失败：" + currentPath);
         }
         return errors;
     }
 
     protected static void generateDefaultConfigs(String title, Icon icon) throws IOException {
-        int input = JOptionPane.showOptionDialog(null, createLabel("Generate configs for...", 15), title, JOptionPane.DEFAULT_OPTION, JOptionPane.INFORMATION_MESSAGE, icon, new Object[] {"Spigot (Backend)", "Bungeecord (Proxy)"}, null);
+        int input = JOptionPane.showOptionDialog(null, createLabel("生成以下平台的配置……", 15), title, JOptionPane.DEFAULT_OPTION, JOptionPane.INFORMATION_MESSAGE, icon, new Object[] {"Spigot（后端）", "BungeeCord（代理）"}, null);
         File folder = null;
         if (input == 0) {
             folder = new File("InteractiveChat", "generated");
@@ -195,7 +195,7 @@ public class GUIMain {
             FileUtils.copy(GUIMain.class.getClassLoader().getResourceAsStream("config_proxy.yml"), new File(folder, "bungeeconfig.yml"));
         }
         if (folder != null) {
-            JOptionPane.showMessageDialog(null, createLabel("Files saved at: " + folder.getAbsolutePath(), 15), title, JOptionPane.INFORMATION_MESSAGE, icon);
+            JOptionPane.showMessageDialog(null, createLabel("文件已保存至：" + folder.getAbsolutePath(), 15), title, JOptionPane.INFORMATION_MESSAGE, icon);
         }
     }
 

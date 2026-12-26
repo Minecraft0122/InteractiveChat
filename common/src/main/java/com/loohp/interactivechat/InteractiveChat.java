@@ -126,7 +126,7 @@ public class InteractiveChat extends JavaPlugin {
     public static String exactMinecraftVersion;
     public static MCVersion version;
 
-    public static String language = "en_us";
+    public static String language = "zh_cn";
 
     @SuppressWarnings("OptionalUsedAsFieldOrParameterType")
     public static Optional<Character> chatAltColorCode = Optional.empty();
@@ -189,9 +189,9 @@ public class InteractiveChat extends JavaPlugin {
     public static boolean itemAirAllow = true;
     public static String itemAirErrorMessage = "";
 
-    public static String itemTitle = "%player_name%'s Item";
-    public static String invTitle = "%player_name%'s Inventory";
-    public static String enderTitle = "%player_name%'s Ender Chest";
+    public static String itemTitle = "%player_name% 的物品";
+    public static String invTitle = "%player_name% 的背包";
+    public static String enderTitle = "%player_name% 的末影箱";
 
     public static boolean itemHover = true;
     public static Component itemAlternativeHoverMessage = Component.empty();
@@ -199,7 +199,7 @@ public class InteractiveChat extends JavaPlugin {
     public static boolean translateHoverableItems = true;
     public static String hoverableItemTitle = "";
 
-    public static String containerViewTitle = "Container Contents";
+    public static String containerViewTitle = "容器内容";
 
     public static boolean usePlayerName = true;
     public static boolean usePlayerNameOverrideHover = true;
@@ -282,7 +282,7 @@ public class InteractiveChat extends JavaPlugin {
 
     public static Map<UUID, ICPlaceholder> placeholderList = new LinkedHashMap<>();
     public static int maxPlaceholders = -1;
-    public static String limitReachMessage = "&cPlease do now use excessive amount of placeholders in one message!";
+    public static String limitReachMessage = "&c请勿在单条消息中使用过多占位符！";
 
     public static List<MentionPair> mentionPair = Collections.synchronizedList(new ArrayList<>());
     public static Map<UUID, Map<UUID, Long>> lastNonSilentMentionTime = new ConcurrentHashMap<>();
@@ -442,7 +442,7 @@ public class InteractiveChat extends JavaPlugin {
         }
 
         if (!version.isSupported()) {
-            getServer().getConsoleSender().sendMessage(ChatColor.RED + "[InteractiveChat] This version of minecraft is unsupported! (" + version.toString() + ")");
+            getServer().getConsoleSender().sendMessage(ChatColor.RED + "[InteractiveChat] 当前 Minecraft 版本不受支持！(" + version.toString() + ")");
         }
 
         if (!getDataFolder().exists()) {
@@ -460,13 +460,13 @@ public class InteractiveChat extends JavaPlugin {
         // Other plugins must do so during onload
         if (protocolPlatform == null) {
             if (isPluginEnabled("ProtocolLib")) {
-                getServer().getConsoleSender().sendMessage(ChatColor.GREEN + "[InteractiveChat] No custom ProtocolProvider provided, using default ProtocolLib provider.");
+                getServer().getConsoleSender().sendMessage(ChatColor.GREEN + "[InteractiveChat] 未提供自定义 ProtocolProvider，使用默认的 ProtocolLib 提供程序。");
                 protocolPlatform = new ProtocolLibPlatform();
             } else {
                 throw new IllegalStateException("Attempted to initialise InteractiveChat when no protocol provider was found. Please install ProtocolLib, or the PacketEvents addon at https://github.com/TerraByteDev/InteractiveChat-PacketEvents");
             }
         } else {
-            getServer().getConsoleSender().sendMessage(ChatColor.YELLOW + "[InteractiveChat] Using ProtocolProvider " + protocolPlatform.getClass().getName() + " in " + protocolPlatform.getRegisteredPlugin().getName());
+            getServer().getConsoleSender().sendMessage(ChatColor.YELLOW + "[InteractiveChat] 正在使用 ProtocolProvider " + protocolPlatform.getClass().getName() + "，所属插件：" + protocolPlatform.getRegisteredPlugin().getName());
         }
 
         getCommand("interactivechat").setExecutor(new Commands());
@@ -474,7 +474,7 @@ public class InteractiveChat extends JavaPlugin {
         bungeecordMode = ConfigManager.getConfig().getBoolean("Settings.Bungeecord");
 
         if (bungeecordMode) {
-            getServer().getConsoleSender().sendMessage(ChatColor.GREEN + "[InteractiveChat] Registering Plugin Messaging Channels for bungeecord...");
+            getServer().getConsoleSender().sendMessage(ChatColor.GREEN + "[InteractiveChat] 正在为 BungeeCord 注册插件消息通道……");
             getServer().getMessenger().registerOutgoingPluginChannel(this, "interchat:main");
             getServer().getMessenger().registerIncomingPluginChannel(this, "interchat:main", bungeeMessageListener = new BungeeMessageListener(this));
 
@@ -589,81 +589,81 @@ public class InteractiveChat extends JavaPlugin {
                 RegisteredServiceProvider<?> rsp = (RegisteredServiceProvider<?>) registration;
                 if (rsp.getProvider() != null) {
                     perms = rsp.getProvider();
-                    getServer().getConsoleSender().sendMessage(ChatColor.AQUA + "[InteractiveChat] Vault permission provider detected.");
+                    getServer().getConsoleSender().sendMessage(ChatColor.AQUA + "[InteractiveChat] 已检测到 Vault 权限提供程序。");
                     break;
                 }
             }
         }
 
         if (isPluginEnabled("CMI", false)) {
-            getServer().getConsoleSender().sendMessage(ChatColor.AQUA + "[InteractiveChat] InteractiveChat has hooked into CMI!");
+            getServer().getConsoleSender().sendMessage(ChatColor.AQUA + "[InteractiveChat] InteractiveChat 已接入 CMI!");
             cmiHook = true;
         }
 
         if (isPluginEnabled("Essentials")) {
-            getServer().getConsoleSender().sendMessage(ChatColor.AQUA + "[InteractiveChat] InteractiveChat has hooked into Essentials!");
+            getServer().getConsoleSender().sendMessage(ChatColor.AQUA + "[InteractiveChat] InteractiveChat 已接入 Essentials!");
             essentialsHook = true;
             getServer().getPluginManager().registerEvents(new EssentialsNicknames(), this);
             EssentialsNicknames.init();
         }
 
         if (isPluginEnabled("EssentialsDiscord")) {
-            getServer().getConsoleSender().sendMessage(ChatColor.AQUA + "[InteractiveChat] InteractiveChat has hooked into EssentialsDiscord!");
+            getServer().getConsoleSender().sendMessage(ChatColor.AQUA + "[InteractiveChat] InteractiveChat 已接入 EssentialsDiscord!");
             essentialsDiscordHook = true;
             getServer().getPluginManager().registerEvents(new EssentialsDiscord(), this);
         }
 
         if (isPluginEnabled("DiscordSRV", false)) {
-            getServer().getConsoleSender().sendMessage(ChatColor.AQUA + "[InteractiveChat] InteractiveChat has hooked into DiscordSRV!");
+            getServer().getConsoleSender().sendMessage(ChatColor.AQUA + "[InteractiveChat] InteractiveChat 已接入 DiscordSRV!");
             DiscordSRV.api.subscribe(new DiscordSRVEvents());
             discordSrvHook = true;
         }
 
         if (isPluginEnabled("ViaVersion")) {
-            getServer().getConsoleSender().sendMessage(ChatColor.AQUA + "[InteractiveChat] InteractiveChat has hooked into ViaVersion!");
+            getServer().getConsoleSender().sendMessage(ChatColor.AQUA + "[InteractiveChat] InteractiveChat 已接入 ViaVersion!");
             viaVersionHook = true;
         }
 
         if (isPluginEnabled("ProtocolSupport")) {
-            getServer().getConsoleSender().sendMessage(ChatColor.AQUA + "[InteractiveChat] InteractiveChat has hooked into ProtocolSupport!");
+            getServer().getConsoleSender().sendMessage(ChatColor.AQUA + "[InteractiveChat] InteractiveChat 已接入 ProtocolSupport!");
             protocolSupportHook = true;
         }
 
         if (isPluginEnabled("eco")) {
             EcoHook.init();
-            getServer().getConsoleSender().sendMessage(ChatColor.AQUA + "[InteractiveChat] InteractiveChat has hooked into Eco (Core)!");
+            getServer().getConsoleSender().sendMessage(ChatColor.AQUA + "[InteractiveChat] InteractiveChat 已接入 Eco (Core)!");
             ecoHook = true;
         }
 
         if (isPluginEnabled("ExcellentEnchants")) {
             if (ExcellentEnchantsHook.init()) {
-                getServer().getConsoleSender().sendMessage(ChatColor.AQUA + "[InteractiveChat] InteractiveChat has hooked into ExcellentEnchants!");
+                getServer().getConsoleSender().sendMessage(ChatColor.AQUA + "[InteractiveChat] InteractiveChat 已接入 ExcellentEnchants!");
                 excellentenchantsHook = true;
             }
         }
 
         if (isPluginEnabled("LuckPerms")) {
-            getServer().getConsoleSender().sendMessage(ChatColor.AQUA + "[InteractiveChat] InteractiveChat has hooked into LuckPerms!");
+            getServer().getConsoleSender().sendMessage(ChatColor.AQUA + "[InteractiveChat] InteractiveChat 已接入 LuckPerms!");
             new LuckPermsEvents(this);
             luckPermsHook = true;
         }
 
         if (isPluginEnabled("MysqlPlayerDataBridge")) {
-            getServer().getConsoleSender().sendMessage(ChatColor.AQUA + "[InteractiveChat] InteractiveChat has hooked into MysqlPlayerDataBridge!");
+            getServer().getConsoleSender().sendMessage(ChatColor.AQUA + "[InteractiveChat] InteractiveChat 已接入 MysqlPlayerDataBridge!");
             mysqlPDBHook = true;
         }
 
         if (isPluginEnabled("ChatControlRed", false)) {
-            getServer().getConsoleSender().sendMessage(ChatColor.AQUA + "[InteractiveChat] InteractiveChat has hooked into ChatControlRed!");
+            getServer().getConsoleSender().sendMessage(ChatColor.AQUA + "[InteractiveChat] InteractiveChat 已接入 ChatControlRed!");
             chatControlRedHook = true;
         }
 
         if (isPluginEnabled("Geyser-Spigot") || isPluginEnabled("floodgate")) {
             if (isPluginEnabled("floodgate")) {
-                getServer().getConsoleSender().sendMessage(ChatColor.AQUA + "[InteractiveChat] InteractiveChat has hooked into Floodgate!");
+                getServer().getConsoleSender().sendMessage(ChatColor.AQUA + "[InteractiveChat] InteractiveChat 已接入 Floodgate!");
                 BedrockHook.setBedrockHookPlatform(new FloodgateHookPlatform());
             } else {
-                getServer().getConsoleSender().sendMessage(ChatColor.AQUA + "[InteractiveChat] InteractiveChat has hooked into Geyser!");
+                getServer().getConsoleSender().sendMessage(ChatColor.AQUA + "[InteractiveChat] InteractiveChat 已接入 Geyser!");
                 BedrockHook.setBedrockHookPlatform(new GeyserHookPlatform());
             }
             getServer().getPluginManager().registerEvents(new BedrockHook(), this);
@@ -671,18 +671,18 @@ public class InteractiveChat extends JavaPlugin {
         }
 
         if (isPluginEnabled("Triton")) {
-            getServer().getConsoleSender().sendMessage(ChatColor.AQUA + "[InteractiveChat] InteractiveChat has hooked into Triton!");
+            getServer().getConsoleSender().sendMessage(ChatColor.AQUA + "[InteractiveChat] InteractiveChat 已接入 Triton!");
             tritonHook = true;
         }
 
         if (isPluginEnabled("VentureChat") && isPluginEnabled("ProtocolLib")) {
-            getServer().getConsoleSender().sendMessage(ChatColor.LIGHT_PURPLE + "[InteractiveChat] InteractiveChat has injected into VentureChat!");
+            getServer().getConsoleSender().sendMessage(ChatColor.LIGHT_PURPLE + "[InteractiveChat] InteractiveChat 已注入 VentureChat!");
             VentureChatInjection._init_();
             ventureChatHook = true;
         }
 
         if (isPluginEnabled("dynmap")) {
-            getServer().getConsoleSender().sendMessage(ChatColor.LIGHT_PURPLE + "[InteractiveChat] InteractiveChat has injected into Dynmap!");
+            getServer().getConsoleSender().sendMessage(ChatColor.LIGHT_PURPLE + "[InteractiveChat] InteractiveChat 已注入 Dynmap!");
             DynmapListener._init_();
             dynmapHook = true;
         }
@@ -712,7 +712,7 @@ public class InteractiveChat extends JavaPlugin {
             new Placeholders().register();
         }
 
-        getServer().getConsoleSender().sendMessage(ChatColor.GREEN + "[InteractiveChat] InteractiveChat has been Enabled!");
+        getServer().getConsoleSender().sendMessage(ChatColor.GREEN + "[InteractiveChat] InteractiveChat 已启用！");
 
         Scheduler.runTaskTimerAsynchronously(this, () -> {
             if (queueRemoteUpdate && !Bukkit.getOnlinePlayers().isEmpty()) {
@@ -733,7 +733,7 @@ public class InteractiveChat extends JavaPlugin {
             method.invoke(logger, logFilter);
         } catch (Exception e) {
             logFilter = null;
-            Bukkit.getConsoleSender().sendMessage(ChatColor.YELLOW + "[InteractiveChat] Unable to add filter to logger, safely skipping...");
+            Bukkit.getConsoleSender().sendMessage(ChatColor.YELLOW + "[InteractiveChat] 无法为日志记录器添加过滤器，已安全跳过……");
         }
 
         gc();
@@ -759,7 +759,7 @@ public class InteractiveChat extends JavaPlugin {
             MessagePacketHandler.getAsyncChatSendingExecutor().close();
         } catch (Exception ignored) {
         }
-        getServer().getConsoleSender().sendMessage(ChatColor.RED + "[InteractiveChat] InteractiveChat has been Disabled!");
+        getServer().getConsoleSender().sendMessage(ChatColor.RED + "[InteractiveChat] InteractiveChat 已禁用！");
     }
 
     private void gc() {

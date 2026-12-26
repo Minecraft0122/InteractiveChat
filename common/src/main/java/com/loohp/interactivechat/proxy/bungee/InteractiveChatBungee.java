@@ -256,10 +256,10 @@ public class InteractiveChatBungee extends Plugin implements Listener {
 
         if (ProxyServer.getInstance().getPluginManager().getPlugin("ViaVersion") != null) {
             viaVersionHook = true;
-            ProxyServer.getInstance().getLogger().info(ChatColor.AQUA + "[InteractiveChat] InteractiveChatBungee has hooked into ViaVersion!");
+            ProxyServer.getInstance().getLogger().info(ChatColor.AQUA + "[InteractiveChat] InteractiveChatBungee 已接入 ViaVersion！");
         }
 
-        ProxyServer.getInstance().getLogger().info(ChatColor.GREEN + "[InteractiveChat] Registered Plugin Messaging Channels!");
+        ProxyServer.getInstance().getLogger().info(ChatColor.GREEN + "[InteractiveChat] 已注册插件消息通道！");
 
         playerCooldownManager = new ProxyPlayerCooldownManager(placeholderList.values().stream().flatMap(each -> each.stream()).distinct().collect(Collectors.toList()));
 
@@ -311,7 +311,7 @@ public class InteractiveChatBungee extends Plugin implements Listener {
                     definedPacket = subtitle;
                     break;
                 default:
-                    throw new IllegalStateException("Unable to send packet of type " + info.getType());
+                    throw new IllegalStateException("无法发送以下类型的数据包：" + info.getType());
             }
             UserConnection userConnection = (UserConnection) ProxyServer.getInstance().getPlayer(info.getPlayer());
             ChannelWrapper channelWrapper;
@@ -340,7 +340,7 @@ public class InteractiveChatBungee extends Plugin implements Listener {
         ThreadFactory factory = new ThreadFactoryBuilder().setNameFormat("InteractiveChatProxy Async PluginMessage Processing Thread #%d").build();
         pluginMessageHandlingExecutor = new ThreadPoolExecutor(8, Integer.MAX_VALUE, 60L, TimeUnit.SECONDS, new SynchronousQueue<>(true), factory);
 
-        ProxyServer.getInstance().getLogger().info(ChatColor.GREEN + "[InteractiveChat] InteractiveChat (Bungeecord) has been enabled!");
+        ProxyServer.getInstance().getLogger().info(ChatColor.GREEN + "[InteractiveChat] InteractiveChat（BungeeCord）已启用！");
 
         addFilters();
     }
@@ -354,7 +354,7 @@ public class InteractiveChatBungee extends Plugin implements Listener {
         } catch (Exception e) {
             e.printStackTrace();
         }
-        ProxyServer.getInstance().getLogger().info(ChatColor.RED + "[InteractiveChat] InteractiveChat (Bungeecord) has been disabled!");
+        ProxyServer.getInstance().getLogger().info(ChatColor.RED + "[InteractiveChat] InteractiveChat（BungeeCord）已禁用！");
     }
 
     private void addFilters() {
@@ -374,7 +374,7 @@ public class InteractiveChatBungee extends Plugin implements Listener {
                 });
             } catch (Exception e) {
                 e.printStackTrace();
-                ProxyServer.getInstance().getLogger().info(ChatColor.YELLOW + "[InteractiveChat] Unable to add filter to the " + entry.getKey() + " logger, safely skipping...");
+                ProxyServer.getInstance().getLogger().info(ChatColor.YELLOW + "[InteractiveChat] 无法为 " + entry.getKey() + " 日志记录器添加过滤器，已安全跳过……");
             }
         }
     }
@@ -414,7 +414,7 @@ public class InteractiveChatBungee extends Plugin implements Listener {
 
             if (!(source instanceof Server)) {
                 if (source instanceof ProxiedPlayer) {
-                    ProxyServer.getInstance().getLogger().info(ChatColor.RED + "[InteractiveChat] Suspicious client to server plugin message received from " + ((ProxiedPlayer) source).getName() + ", they might be using a modified client for exploits.");
+                    ProxyServer.getInstance().getLogger().info(ChatColor.RED + "[InteractiveChat] 收到来自客户端的可疑插件消息，发送者：" + ((ProxiedPlayer) source).getName() + "，对方可能使用了被修改的客户端进行漏洞利用。");
                 }
                 return;
             }
@@ -854,9 +854,9 @@ public class InteractiveChatBungee extends Plugin implements Listener {
             String proxyVersion = plugin.getDescription().getVersion();
             for (BackendInteractiveChatData data : serverInteractiveChatInfo.values()) {
                 if (data.isOnline() && data.getProtocolVersion() != Registry.PLUGIN_MESSAGING_PROTOCOL_VERSION) {
-                    String msg = ChatColor.RED + "[InteractiveChat] Warning: Backend Server " + data.getServer() + " is not running a version of InteractiveChat which has the same plugin messaging protocol version as the proxy!";
+                    String msg = ChatColor.RED + "[InteractiveChat] 警告：后端服务器 " + data.getServer() + " 运行的 InteractiveChat 插件消息协议版本与代理不一致！";
                     Component text = LegacyComponentSerializer.legacySection().deserialize(msg);
-                    text = text.hoverEvent(HoverEvent.showText(LegacyComponentSerializer.legacySection().deserialize(ChatColor.YELLOW + "Proxy Version: " + proxyVersion + " (" + Registry.PLUGIN_MESSAGING_PROTOCOL_VERSION + ")\n" + ChatColor.RED + data.getServer() + " Version: " + data.getVersion() + " (" + data.getProtocolVersion() + ")")));
+                    text = text.hoverEvent(HoverEvent.showText(LegacyComponentSerializer.legacySection().deserialize(ChatColor.YELLOW + "代理版本：" + proxyVersion + "（" + Registry.PLUGIN_MESSAGING_PROTOCOL_VERSION + "）\n" + ChatColor.RED + data.getServer() + " 版本：" + data.getVersion() + "（" + data.getProtocolVersion() + "）")));
                     sendMessage(player, text);
                     sendMessage(ProxyServer.getInstance().getConsole(), text);
                 }
@@ -1038,7 +1038,7 @@ public class InteractiveChatBungee extends Plugin implements Listener {
         });
         ProxyServer.getInstance().getScheduler().schedule(plugin, () -> {
             if (event.getPlayer().getName().equals("LOOHP") || event.getPlayer().getName().equals("AppLEshakE")) {
-                sendMessage(event.getPlayer(), LegacyComponentSerializer.legacySection().deserialize(ChatColor.GOLD + "InteractiveChat (Bungeecord) " + plugin.getDescription().getVersion() + " is running!"));
+                sendMessage(event.getPlayer(), LegacyComponentSerializer.legacySection().deserialize(ChatColor.GOLD + "InteractiveChat（BungeeCord）" + plugin.getDescription().getVersion() + " 正在运行！"));
             }
         }, 100, TimeUnit.MILLISECONDS);
     }

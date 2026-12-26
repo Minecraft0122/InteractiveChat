@@ -58,6 +58,11 @@ jobs:
           JAR=common/target/InteractiveChat-2026.1.4.0.jar
           test -f "$JAR"
           jar tf "$JAR" | grep -q 'com/loohp/interactivechat/nms/V26_3.class'
+          jar tf "$JAR" | grep -q '^lang/languages/zh_cn.json$'
+          if jar tf "$JAR" | grep -q 'lang/languages/en_us.json'; then
+            echo 'unexpected en_us language resource in Chinese-only build'
+            exit 1
+          fi
           javap -classpath "$JAR" com.loohp.interactivechat.nms.V26_3 >/dev/null
           python3 - "$JAR" <<'PY'
           import sys
@@ -161,13 +166,23 @@ jobs:
             echo 'InteractiveChat failed to enable'
             exit 1
           fi
-          grep -q 'InteractiveChat has been Enabled!' folia-smoke.log
-          grep -q 'Loaded all 1 languages!' folia-smoke.log
-          grep -q 'InteractiveChat has been reloaded!' folia-smoke.log
-          grep -q 'InteractiveChat has been Disabled!' folia-smoke.log
+          grep -q 'InteractiveChat 已启用！' folia-smoke.log
+          grep -q '中文语言文件加载完成' folia-smoke.log
+          grep -q '聊天占位符列表' folia-smoke.log
+          grep -q 'InteractiveChat 已重新加载！' folia-smoke.log
+          grep -q 'InteractiveChat 已禁用！' folia-smoke.log
           grep -q 'Registered Vault Permission service on Folia' folia-smoke.log
-          grep -q 'Vault permission provider detected' folia-smoke.log
+          grep -q '已检测到 Vault 权限提供程序。' folia-smoke.log
           test ! -e .ci/server/plugins/bStats
+          test -f .ci/server/plugins/InteractiveChat/lang/languages/zh_cn.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          data = json.loads(Path(".ci/server/plugins/InteractiveChat/lang/languages/zh_cn.json").read_text(encoding="utf-8"))
+          assert data.get("block.minecraft.stone") == "石头"
+          assert data.get("item.minecraft.diamond") == "钻石"
+          print("zh_cn language file verified")
+          PY
 
       - name: Upload Folia smoke test log
         if: always()

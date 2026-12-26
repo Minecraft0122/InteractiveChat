@@ -32,7 +32,7 @@ public class DataStreamIO {
         int length = readVarInt(in);
 
         if (length == -1) {
-            throw new IOException("Premature end of stream.");
+            throw new IOException("数据流提前结束。");
         }
 
         byte[] b = new byte[length];
@@ -62,7 +62,7 @@ public class DataStreamIO {
 
             numRead++;
             if (numRead > 5) {
-                throw new RuntimeException("VarInt is too big");
+                throw new RuntimeException("VarInt 过大");
             }
         } while ((read & 0b10000000) != 0);
 

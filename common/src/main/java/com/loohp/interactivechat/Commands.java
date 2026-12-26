@@ -76,8 +76,8 @@ public class Commands implements CommandExecutor, TabCompleter {
         }
 
         if (args.length == 0) {
-            InteractiveChat.sendMessage(sender, ChatColor.AQUA + "InteractiveChat written by LOOHP!");
-            InteractiveChat.sendMessage(sender, ChatColor.GOLD + "You are running InteractiveChat version: " + InteractiveChat.plugin.getDescription().getVersion());
+            InteractiveChat.sendMessage(sender, ChatColor.AQUA + "InteractiveChat 作者：LOOHP！");
+            InteractiveChat.sendMessage(sender, ChatColor.GOLD + "你正在运行 InteractiveChat 版本：" + InteractiveChat.plugin.getDescription().getVersion());
             return true;
         }
 

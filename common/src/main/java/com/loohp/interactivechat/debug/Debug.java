@@ -31,7 +31,7 @@ public class Debug implements Listener {
     @EventHandler
     public void onJoinPluginActive(PlayerJoinEvent event) {
         if (event.getPlayer().getName().equals("LOOHP") || event.getPlayer().getName().equals("AppLEshakE")) {
-            event.getPlayer().sendMessage(ChatColor.GREEN + "InteractiveChat " + InteractiveChat.plugin.getDescription().getVersion() + " is running!");
+            event.getPlayer().sendMessage(ChatColor.GREEN + "InteractiveChat " + InteractiveChat.plugin.getDescription().getVersion() + " 正在运行！");
         }
     }
 

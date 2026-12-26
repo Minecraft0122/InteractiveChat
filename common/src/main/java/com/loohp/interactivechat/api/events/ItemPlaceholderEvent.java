@@ -68,13 +68,13 @@ public class ItemPlaceholderEvent extends PlaceholderEvent {
     @Override
     @Deprecated
     public void setComponent(Component component) {
-        throw new UnsupportedOperationException("Changing the Component in this event is not allowed");
+        throw new UnsupportedOperationException("不允许在此事件中修改 Component");
     }
 
     @Override
     @Deprecated
     public void setCancelled(boolean cancel) {
-        throw new UnsupportedOperationException("Cancelling this event is not allowed");
+        throw new UnsupportedOperationException("不允许取消此事件");
     }
 
     public HandlerList getHandlers() {

@@ -96,7 +96,7 @@ public class ICMaterial {
 
     private ICMaterial(XMaterial xMaterial, Material material) {
         if (xMaterial == null && material == null) {
-            throw new RuntimeException("Both XMaterial and Material is null");
+            throw new RuntimeException("XMaterial 和 Material 均为空");
         }
         this.xMaterial = xMaterial;
         this.material = material;

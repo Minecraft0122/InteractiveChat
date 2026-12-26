@@ -53,7 +53,7 @@ public abstract class ProtocolLibDummyPlayer implements Player {
         MethodDelegation implementation = MethodDelegation.to(new Object() {
             @RuntimeType
             public Object delegate(@This Object obj, @Origin Method method, @AllArguments Object... args) {
-                throw new UnsupportedOperationException("This operation is unsupported for DummyPlayer");
+                throw new UnsupportedOperationException("DummyPlayer 不支持此操作");
             }
         });
         ElementMatcher.Junction<MethodDescription> callbackFilter = ElementMatchers.not(ElementMatchers.isAbstract());
@@ -70,7 +70,7 @@ public abstract class ProtocolLibDummyPlayer implements Player {
                     .getLoaded()
                     .getDeclaredConstructor(String.class, UUID.class);
         } catch (NoSuchMethodException e) {
-            throw new RuntimeException("Failed to find DummyPlayer constructor!", e);
+            throw new RuntimeException("找不到 DummyPlayer 的构造函数！", e);
         }
     }
 

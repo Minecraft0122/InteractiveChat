@@ -46,7 +46,7 @@ public class ProtocolLibPacketListenerProvider implements PlatformPacketListener
             case MONITOR:
                 return ListenerPriority.MONITOR;
         }
-        throw new IllegalArgumentException("Unknown priority " + priority.name());
+        throw new IllegalArgumentException("未知优先级：" + priority.name());
     }
 
     private final ProtocolLibPlatform platform;

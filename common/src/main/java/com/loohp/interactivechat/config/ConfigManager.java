@@ -194,7 +194,7 @@ public class ConfigManager {
                 InteractiveChat.itemFrame1.setAmount(1);
             }
         } catch (Exception e) {
-            Bukkit.getConsoleSender().sendMessage(ChatColor.RED + "You have an invalid material name in the config! Please take a look at the Q&A section on the resource page! (ItemDisplay.Item.Frame.Primary)");
+            Bukkit.getConsoleSender().sendMessage(ChatColor.RED + "配置中存在无效的物品材质名称！请查看资源页面的常见问题部分！（ItemDisplay.Item.Frame.Primary)");
             e.printStackTrace();
         }
 
@@ -213,7 +213,7 @@ public class ConfigManager {
                 InteractiveChat.itemFrame2.setAmount(1);
             }
         } catch (Exception e) {
-            Bukkit.getConsoleSender().sendMessage(ChatColor.RED + "You have an invalid material name in the config! Please take a look at the Q&A section on the resource page! (ItemDisplay.Item.Frame.Secondary)");
+            Bukkit.getConsoleSender().sendMessage(ChatColor.RED + "配置中存在无效的物品材质名称！请查看资源页面的常见问题部分！（ItemDisplay.Item.Frame.Secondary)");
             e.printStackTrace();
         }
 
@@ -232,7 +232,7 @@ public class ConfigManager {
                 InteractiveChat.invFrame1.setAmount(1);
             }
         } catch (Exception e) {
-            Bukkit.getConsoleSender().sendMessage(ChatColor.RED + "You have an invalid material name in the config! Please take a look at the Q&A section on the resource page! (ItemDisplay.Inventory.Frame.Primary)");
+            Bukkit.getConsoleSender().sendMessage(ChatColor.RED + "配置中存在无效的物品材质名称！请查看资源页面的常见问题部分！（ItemDisplay.Inventory.Frame.Primary)");
             e.printStackTrace();
         }
 
@@ -251,7 +251,7 @@ public class ConfigManager {
                 InteractiveChat.invFrame2.setAmount(1);
             }
         } catch (Exception e) {
-            Bukkit.getConsoleSender().sendMessage(ChatColor.RED + "You have an invalid material name in the config! Please take a look at the Q&A section on the resource page! (ItemDisplay.Inventory.Frame.Secondary)");
+            Bukkit.getConsoleSender().sendMessage(ChatColor.RED + "配置中存在无效的物品材质名称！请查看资源页面的常见问题部分！（ItemDisplay.Inventory.Frame.Secondary)");
             e.printStackTrace();
         }
 
@@ -338,7 +338,7 @@ public class ConfigManager {
                     ICPlaceholder customPlaceholder = new CustomPlaceholder(key, parseplayer, Pattern.compile(placeholder), parseKeyword, cooldown, new CustomPlaceholderHoverEvent(hoverEnabled, hoverText), new CustomPlaceholderClickEvent(clickEnabled, clickEnabled ? ClickEventAction.valueOf(clickAction) : null, clickValue), new CustomPlaceholderReplaceText(replaceEnabled, replaceText), name, description);
                     InteractiveChat.placeholderList.put(customPlaceholder.getInternalId(), customPlaceholder);
                 } else {
-                    Bukkit.getConsoleSender().sendMessage(ChatColor.RED + "You have an invalid custom placeholder in the config, keyed \"" + key + "\"");
+                    Bukkit.getConsoleSender().sendMessage(ChatColor.RED + "配置中存在无效的自定义占位符，键为 \"" + key + "\"");
                 }
             }
         }
@@ -419,7 +419,7 @@ public class ConfigManager {
                 InteractiveChat.unknownReplaceItem = unknown;
             }
         } catch (Exception e) {
-            Bukkit.getConsoleSender().sendMessage(ChatColor.RED + "You have an invalid material name in the config! Please take a look at the Q&A section on the resource page! (Settings.BungeecordUnknownItem.ReplaceItem)");
+            Bukkit.getConsoleSender().sendMessage(ChatColor.RED + "配置中存在无效的物品材质名称！请查看资源页面的常见问题部分！（Settings.BungeecordUnknownItem.ReplaceItem)");
             e.printStackTrace();
         }
 
@@ -430,7 +430,7 @@ public class ConfigManager {
         InteractiveChat.fontTags = getConfig().getBoolean("Settings.FormattingTags.AllowFontTags");
         InteractiveChat.additionalRGBFormats = getConfig().getStringList("Settings.FormattingTags.AdditionalRGBFormats").stream().map(each -> Pattern.compile(each)).collect(Collectors.toList());
 
-        InteractiveChat.language = getConfig().getString("Settings.Language");
+        InteractiveChat.language = "zh_cn";
 
         Scheduler.runTaskAsynchronously(InteractiveChat.plugin, () -> {
             LanguageUtils.loadTranslations(InteractiveChat.language);

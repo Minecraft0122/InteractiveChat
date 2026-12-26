@@ -56,7 +56,7 @@ public class MapViewer implements Listener {
     @SuppressWarnings("deprecation")
     public static void showMap(Player player, ItemStack item) {
         if (!FilledMapUtils.isFilledMap(item)) {
-            throw new IllegalArgumentException("ItemStack is not a filled map");
+            throw new IllegalArgumentException("ItemStack 不是已填充的地图");
         }
 
         try {

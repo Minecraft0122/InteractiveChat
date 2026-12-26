@@ -4,7 +4,7 @@ version: ${project.version}
 main: com.loohp.interactivechat.InteractiveChat
 api-version: 1.13
 folia-supported: true
-description: Make the chat interactive
+description: 让聊天互动起来
 softdepend:
   - Essentials
   - EssentialsDiscord
@@ -35,75 +35,75 @@ commands:
   interactivechat:
     usage: /<command>
     aliases: [ic]
-    description: Plugin main command
+    description: 插件主命令
 
 permissions:
   interactivechat.reload:
-    description: Allows you to reload the plugin
+    description: 允许重新加载插件
     default: op
   interactivechat.backendinfo:
-    description: Allows you check the status of backend servers on bungeecord
+    description: 允许在 BungeeCord 上查看后端服务器状态
     default: op
   interactivechat.cooldown.bypass:
-    description: Allows you to bypass cooldown
+    description: 允许绕过冷却时间
     default: false
   interactivechat.module.item:
-    description: Allows you to use the item placeholder
+    description: 允许使用物品占位符
     default: true
   interactivechat.module.inventory:
-    description: Allows you to use the inventory placeholder
+    description: 允许使用背包占位符
     default: true
   interactivechat.module.inventory.setlayout:
-    description: Allows you to use set your preferred inventory display layout
+    description: 允许设置自己偏好的背包显示布局
     default: true
   interactivechat.module.inventory.setlayout.others:
-    description: Allows you to use set the preferred inventory display layout of others
+    description: 允许设置其他玩家的背包显示布局
     default: op
   interactivechat.module.enderchest:
-    description: Allows you to use the ender chest placeholder
+    description: 允许使用末影箱占位符
     default: true
   interactivechat.module.custom:
-    description: Allows you to use custom placeholders in chat
+    description: 允许在聊天中使用自定义占位符
     default: true
   interactivechat.mention.player:
-    description: Allows you to mention others
+    description: 允许提及其他玩家
     default: true
   interactivechat.mention.here:
-    description: Allows you to mention all players in your server
+    description: 允许提及服务器内的所有玩家
     default: op
   interactivechat.mention.everyone:
-    description: Allows you to mention everyone
+    description: 允许提及所有人
     default: op
   interactivechat.mention.toggle:
-    description: Allows you to toggle your own mentions
+    description: 允许切换自己的提及功能
     default: true
   interactivechat.mention.toggle.others:
-    description: Allows you to toggle mentions of other players
+    description: 允许切换其他玩家的提及功能
     default: op
   interactivechat.list:
-    description: List all placeholder which you have permission to
+    description: 列出所有你有权限使用的占位符
     default: true
   interactivechat.list.all:
-    description: List all placeholder
+    description: 列出所有占位符
     default: op
   interactivechat.parse:
-    description: Let you try out placeholders which you have permission to
+    description: 允许试用你有权限使用的占位符
     default: true
   interactivechat.chat:
-    description: Let you use the interactivechat chat command
+    description: 允许使用 interactivechat 聊天命令
     default: true
   interactivechat.chatcolor.translate:
-    description: Allows you to use alternate color code
+    description: 允许使用替代颜色代码
     default: true
   interactivechat.customfont.translate:
-    description: Allows you to use font formatting code
+    description: 允许使用字体格式代码
     default: true
   interactivechat.dumpnbt:
-    description: Debug command, allows you to display the item of the item in your hand
+    description: 调试命令，显示手中物品的物品信息
     default: op
   interactivechat.dumpcmd:
-    description: Debug command, allows you to display the item of the item in your hand
+    description: 调试命令，显示手中物品的物品信息
     default: op
   interactivechat.bedrock.events:
-    description: Allow floodgate geyser bedrock players to access chat events menu
+    description: 允许 Floodgate/Geyser 基岩版玩家访问聊天事件菜单
     default: true

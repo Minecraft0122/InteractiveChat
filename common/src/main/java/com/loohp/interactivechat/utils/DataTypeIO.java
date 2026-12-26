@@ -65,7 +65,7 @@ public class DataTypeIO {
                 }
                 return inventory;
             default:
-                throw new IllegalArgumentException("Unknown encodingScheme version " + encodingScheme);
+                throw new IllegalArgumentException("未知的 encodingScheme 版本：" + encodingScheme);
         }
     }
 
@@ -89,7 +89,7 @@ public class DataTypeIO {
                 }
                 break;
             default:
-                throw new IllegalArgumentException("Unknown encodingScheme version " + encodingScheme);
+                throw new IllegalArgumentException("未知的 encodingScheme 版本：" + encodingScheme);
         }
     }
 
@@ -148,7 +148,7 @@ public class DataTypeIO {
                     return null;
                 }
             default:
-                throw new IllegalArgumentException("Unknown encodingScheme version " + encodingScheme);
+                throw new IllegalArgumentException("未知的 encodingScheme 版本：" + encodingScheme);
         }
     }
 
@@ -188,7 +188,7 @@ public class DataTypeIO {
                 }
                 break;
             default:
-                throw new IllegalArgumentException("Unknown encodingScheme version " + encodingScheme);
+                throw new IllegalArgumentException("未知的 encodingScheme 版本：" + encodingScheme);
         }
         out.writeByte(encodingScheme);
         out.write(itemByte.toByteArray());
@@ -207,7 +207,7 @@ public class DataTypeIO {
         int length = in.readInt();
 
         if (length == -1) {
-            throw new IOException("Premature end of stream.");
+            throw new IOException("数据流提前结束。");
         }
 
         byte[] b = new byte[length];

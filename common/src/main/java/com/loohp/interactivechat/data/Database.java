@@ -121,13 +121,13 @@ public class Database {
             setConnection(DriverManager.getConnection("jdbc:mysql://" + host + ":" + port + "/" + database, username, password));
 
             if (echo) {
-                consoleMessage(ChatColor.GREEN + "[InteractiveChat] MYSQL CONNECTED");
+                consoleMessage(ChatColor.GREEN + "[InteractiveChat] MySQL 已连接");
             }
         } catch (SQLException e) {
-            consoleMessage(ChatColor.RED + "[InteractiveChat] MYSQL Failed to connect! (SQLException)");
+            consoleMessage(ChatColor.RED + "[InteractiveChat] MySQL 连接失败！（SQLException）");
             e.printStackTrace();
         } catch (ClassNotFoundException e) {
-            consoleMessage(ChatColor.RED + "[InteractiveChat] MYSQL Failed to connect! (ClassNotFoundException)");
+            consoleMessage(ChatColor.RED + "[InteractiveChat] MySQL 连接失败！（ClassNotFoundException）");
             e.printStackTrace();
         }
     }
@@ -137,7 +137,7 @@ public class Database {
             Class.forName("org.sqlite.JDBC");
             connection = DriverManager.getConnection("jdbc:sqlite:plugins/" + dataFolder.getName() + "/database.db");
             if (echo) {
-                consoleMessage(ChatColor.GREEN + "[InteractiveChat] Opened Sqlite database successfully");
+                consoleMessage(ChatColor.GREEN + "[InteractiveChat] 已成功打开 SQLite 数据库");
             }
 
             Statement stmt = connection.createStatement();
@@ -165,7 +165,7 @@ public class Database {
 
             stmt.close();
         } catch (Exception e) {
-            consoleMessage(ChatColor.RED + "[InteractiveChat] Unable to connect to sqlite database!!!");
+            consoleMessage(ChatColor.RED + "[InteractiveChat] 无法连接 SQLite 数据库！");
             e.printStackTrace();
         }
     }

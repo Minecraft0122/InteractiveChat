@@ -44,7 +44,7 @@ public class NBTParsingUtils {
             }
             return namedTag.getTag();
         } catch (Exception e) {
-            throw new IOException("Unable to parse SNBT: " + snbt, e);
+            throw new IOException("无法解析 SNBT：" + snbt, e);
         }
     }
 

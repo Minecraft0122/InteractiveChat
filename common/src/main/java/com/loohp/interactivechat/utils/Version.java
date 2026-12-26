@@ -26,10 +26,10 @@ public class Version implements Comparable<Version> {
 
     public Version(String version) {
         if (version == null) {
-            throw new IllegalArgumentException("Version can not be null");
+            throw new IllegalArgumentException("版本号不能为空");
         }
         if (!version.matches("[0-9]+(\\.[0-9]+)*")) {
-            throw new IllegalArgumentException("Invalid version format");
+            throw new IllegalArgumentException("版本格式无效");
         }
         this.version = version;
     }

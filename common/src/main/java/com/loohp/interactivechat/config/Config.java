@@ -58,7 +58,7 @@ public class Config {
 
     public static Config loadConfig(String id, File file, InputStream ifNotFound, InputStream def, boolean refreshComments, Consumer<Config> dataFixer, Predicate<String> copyDefaultFilter) throws IOException {
         if (CONFIGS.containsKey(id)) {
-            throw new IllegalArgumentException("Duplicate config id");
+            throw new IllegalArgumentException("配置 ID 重复");
         }
 
         if (!file.exists()) {
@@ -76,7 +76,7 @@ public class Config {
 
     public static Config loadConfig(String id, File file) throws IOException {
         if (getConfig(id) != null) {
-            throw new IllegalArgumentException("Duplicate config id");
+            throw new IllegalArgumentException("配置 ID 重复");
         }
         if (!file.exists()) {
             try (PrintWriter pw = new PrintWriter(file)) {

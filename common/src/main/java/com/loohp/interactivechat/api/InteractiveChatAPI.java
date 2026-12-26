@@ -134,7 +134,7 @@ public class InteractiveChatAPI {
     public static String markSender(String message, UUID sender) {
         if (InteractiveChat.useAccurateSenderFinder) {
             if (Registry.ID_SANITIZATION_PATTERN.matcher(message).find()) {
-                throw new IllegalStateException("Sender is already marked in the given message: " + message);
+                throw new IllegalStateException("发送者已在该消息中标记：" + message);
             }
             for (ICPlaceholder icplaceholder : InteractiveChat.placeholderList.values()) {
                 Pattern placeholder = icplaceholder.getKeyword();
@@ -452,8 +452,8 @@ public class InteractiveChatAPI {
                     nicks.addAll(names);
                 }
             } catch (Throwable e) {
-                Bukkit.getConsoleSender().sendMessage(ChatColor.RED + "[InteractiveChat] " + entry.getKey().getName() + " " + entry.getKey().getDescription().getVersion() + " threw an error while providing registered nicknames.");
-                Bukkit.getConsoleSender().sendMessage(ChatColor.RED + "Unless this is Essentials, please contact that plugin's developer for support");
+                Bukkit.getConsoleSender().sendMessage(ChatColor.RED + "[InteractiveChat] " + entry.getKey().getName() + " " + entry.getKey().getDescription().getVersion() + " 在提供已注册昵称时发生错误。");
+                Bukkit.getConsoleSender().sendMessage(ChatColor.RED + "除非这是 Essentials，否则请联系该插件的开发者寻求帮助");
                 e.printStackTrace();
             }
         }
@@ -480,8 +480,8 @@ public class InteractiveChatAPI {
                     }
                 }
             } catch (Throwable e) {
-                Bukkit.getConsoleSender().sendMessage(ChatColor.RED + "[InteractiveChat] " + entry.getKey().getName() + " " + entry.getKey().getDescription().getVersion() + " threw an error while providing registered nicknames.");
-                Bukkit.getConsoleSender().sendMessage(ChatColor.RED + "Unless this is Essentials, please contact that plugin's developer for support");
+                Bukkit.getConsoleSender().sendMessage(ChatColor.RED + "[InteractiveChat] " + entry.getKey().getName() + " " + entry.getKey().getDescription().getVersion() + " 在提供已注册昵称时发生错误。");
+                Bukkit.getConsoleSender().sendMessage(ChatColor.RED + "除非这是 Essentials，否则请联系该插件的开发者寻求帮助");
                 e.printStackTrace();
             }
         }

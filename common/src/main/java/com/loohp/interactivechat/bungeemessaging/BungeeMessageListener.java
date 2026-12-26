@@ -94,7 +94,7 @@ public class BungeeMessageListener implements PluginMessageListener {
         Scheduler.runTaskLaterAsynchronously(plugin, () -> {
             CompletableFuture<?> f = toComplete.remove(uuid);
             if (f != null && !f.isDone() && !f.isCompletedExceptionally() && !f.isCancelled()) {
-                f.completeExceptionally(new TimeoutException("The proxy did not respond in time"));
+                f.completeExceptionally(new TimeoutException("代理未及时响应"));
             }
         }, 400);
     }
@@ -141,7 +141,7 @@ public class BungeeMessageListener implements PluginMessageListener {
                 }
 
                 if (InteractiveChat.pluginMessagePacketVerbose) {
-                    Bukkit.getConsoleSender().sendMessage("IC Inbound - ID " + packetId + " via " + pluginMessagingPlayer.getName());
+                    Bukkit.getConsoleSender().sendMessage("IC 入站 - ID " + packetId + " via " + pluginMessagingPlayer.getName());
                 }
                 ByteArrayDataInput input = ByteStreams.newDataInput(data);
 

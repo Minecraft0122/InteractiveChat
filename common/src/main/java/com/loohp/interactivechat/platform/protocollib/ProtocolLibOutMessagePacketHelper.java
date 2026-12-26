@@ -145,7 +145,7 @@ public class ProtocolLibOutMessagePacketHelper {
                                 }
                             }
                             if (positionOfSignedContent == 0) {
-                                throw new RuntimeException("Unable to find index of field \"a\"");
+                                throw new RuntimeException("找不到字段 \"a\" 的索引");
                             }
                             for (ChatComponentType t : ChatComponentType.byPriority()) {
                                 for (int i = 0; i < positionOfSignedContent; i++) {

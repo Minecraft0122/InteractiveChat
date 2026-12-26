@@ -26,7 +26,8 @@ This build has no outbound Internet features:
 - The automatic updater, `/ic update` command and `interactivechat.update` permission have been removed.
 - bStats metrics have been removed from the backend plugin and both proxy plugins.
 - Remote sponsor-placeholder refreshes and Mojang skin URL lookups have been removed.
-- Language files are never downloaded from Mojang. Existing files in `plugins/InteractiveChat/lang/languages` are still loaded; when no local `en_us` file exists, the plugin reads the server jar's own `en_us.json` as an offline fallback.
+- Language files are never downloaded from Mojang. This build only loads `zh_cn`; the official Minecraft 26.3 Chinese translations are bundled in the plugin and released to `plugins/InteractiveChat/lang/languages/zh_cn.json` on first start. A locally customized `zh_cn.json` or `zh_cn.lang` takes priority.
+- `config.yml`, `config_proxy.yml`, `storage.yml`, `plugin.yml`, default messages and interactive placeholder descriptions have been translated to Simplified Chinese. The legacy `Settings.Language` option is ignored; `zh_cn` is always used.
 
 Proxy-to-backend plugin messaging and server pings remain available because they are part of InteractiveChat's cross-server chat functionality and only use the server addresses configured by the proxy.
 

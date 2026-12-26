@@ -296,9 +296,9 @@ public class OutMessagePacket {
                 if (sendEvent.sendOriginalIfCancelled()) {
                     if (longerThanMaxLength && InteractiveChat.cancelledMessage) {
                         Bukkit.getConsoleSender().sendMessage(ChatColor.YELLOW + "[InteractiveChat] " +
-                                ChatColor.RED + "Cancelled a chat packet bounded to " + receiver.getName() +
-                                " that is " + jsonLength + " characters long (Longer than maximum allowed in a chat packet), " +
-                                "sending original unmodified message instead! [THIS IS NOT A BUG]");
+                                ChatColor.RED + "已取消发往 " + receiver.getName() +
+                                " 的聊天数据包，其 " + jsonLength + " 个字符（超过聊天数据包允许的最大长度），" +
+                                "将改为发送原始未修改消息！[这不是错误]");
                     }
                     PlatformPlayServerUnifiedChatMessagePacket<?> originalPacketModified = sendEvent.getOriginal();
                     SERVICE.send(originalPacketModified, receiver, messageUUID);
@@ -306,9 +306,9 @@ public class OutMessagePacket {
                 }
                 if (longerThanMaxLength && InteractiveChat.cancelledMessage) {
                     Bukkit.getConsoleSender().sendMessage(ChatColor.YELLOW + "[InteractiveChat] " +
-                            ChatColor.RED + "Cancelled a chat packet bounded to " + receiver.getName() +
-                            " that is " + jsonLength + " characters long (Longer than maximum allowed in a chat packet) " +
-                            "[THIS IS NOT A BUG]");
+                            ChatColor.RED + "已取消发往 " + receiver.getName() +
+                            " 的聊天数据包，其 " + jsonLength + " 个字符（超过聊天数据包允许的最大长度） " +
+                            "[这不是错误]");
                 }
                 SERVICE.discard(receiver.getUniqueId(), messageUUID);
                 return;

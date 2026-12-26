@@ -40,9 +40,9 @@ public class NMS {
             return instance;
         } catch (InstantiationException | IllegalAccessException | InvocationTargetException | NoSuchMethodException | ClassNotFoundException e) {
             if (InteractiveChat.version.isSupported()) {
-                throw new RuntimeException("Missing NMSWrapper implementation for version " + InteractiveChat.version.name(), e);
+                throw new RuntimeException("缺少该版本的 NMSWrapper 实现：" + InteractiveChat.version.name(), e);
             } else {
-                throw new RuntimeException("No NMSWrapper implementation for UNSUPPORTED version " + InteractiveChat.version.name(), e);
+                throw new RuntimeException("没有 UNSUPPORTED 版本的 NMSWrapper 实现：" + InteractiveChat.version.name(), e);
             }
         }
     }

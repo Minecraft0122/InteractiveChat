@@ -1,7 +1,7 @@
-#Accepted storage types are SQLITE and MYSQL
+#支持的存储类型：SQLITE 和 MYSQL
 StorageType: SQLITE
 
-#This part is only relevant if you use MYSQL
+#以下内容仅在使用 MYSQL 时有效
 MYSQL:
   Host: localhost
   Port: 3306

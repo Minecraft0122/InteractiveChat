@@ -264,7 +264,7 @@ public class InteractiveChatVelocity {
 
         proxyServer.getChannelRegistrar().register(ICChannelIdentifier.INSTANCE);
 
-        getLogger().info(TextColor.GREEN + "[InteractiveChat] Registered Plugin Messaging Channels!");
+        getLogger().info(TextColor.GREEN + "[InteractiveChat] 已注册插件消息通道！");
 
         playerCooldownManager = new ProxyPlayerCooldownManager(placeholderList.values().stream().flatMap(each -> each.stream()).distinct().collect(Collectors.toList()));
 
@@ -346,7 +346,7 @@ public class InteractiveChatVelocity {
                     packet = titleActionbarPacket;
                     break;
                 default:
-                    throw new IllegalStateException("Unable to send packet of type " + info.getType());
+                    throw new IllegalStateException("无法发送以下类型的数据包：" + info.getType());
             }
             Optional<Player> optplayer = getServer().getPlayer(info.getPlayer());
             if (optplayer.isPresent()) {
@@ -363,7 +363,7 @@ public class InteractiveChatVelocity {
         ThreadFactory factory = new ThreadFactoryBuilder().setNameFormat("InteractiveChatProxy Async PluginMessage Processing Thread #%d").build();
         pluginMessageHandlingExecutor = new ThreadPoolExecutor(8, Integer.MAX_VALUE, 60L, TimeUnit.SECONDS, new SynchronousQueue<>(true), factory);
 
-        getLogger().info(TextColor.GREEN + "[InteractiveChat] InteractiveChat (Velocity) has been enabled!");
+        getLogger().info(TextColor.GREEN + "[InteractiveChat] InteractiveChat（Velocity）已启用！");
 
         run();
     }
@@ -377,7 +377,7 @@ public class InteractiveChatVelocity {
         } catch (Exception e) {
             e.printStackTrace();
         }
-        getLogger().info(TextColor.RED + "[InteractiveChat] InteractiveChat (Velocity) has been disabled!");
+        getLogger().info(TextColor.RED + "[InteractiveChat] InteractiveChat（Velocity）已禁用！");
     }
 
     public File getDataFolder() {
@@ -457,7 +457,7 @@ public class InteractiveChatVelocity {
             Method method = logger.getClass().getMethod("addFilter", Filter.class);
             method.invoke(logger, filter);
         } catch (Exception e) {
-            getLogger().info(TextColor.YELLOW + "[InteractiveChat] Unable to add filter to logger, safely skipping...");
+            getLogger().info(TextColor.YELLOW + "[InteractiveChat] 无法为日志记录器添加过滤器，已安全跳过……");
         }
     }
 
@@ -496,7 +496,7 @@ public class InteractiveChatVelocity {
 
             if (!(source instanceof ServerConnection)) {
                 if (source instanceof Player) {
-                    getLogger().info(TextColor.RED + "[InteractiveChat] Suspicious client to server plugin message received from " + ((Player) source).getGameProfile().getName() + ", they might be using a modified client for exploits.");
+                    getLogger().info(TextColor.RED + "[InteractiveChat] 收到来自客户端的可疑插件消息，发送者：" + ((Player) source).getGameProfile().getName() + "，对方可能使用了被修改的客户端进行漏洞利用。");
                 }
                 return;
             }
@@ -941,7 +941,7 @@ public class InteractiveChatVelocity {
         }).schedule();
         proxyServer.getScheduler().buildTask(plugin, () -> {
             if (event.getPlayer().getUsername().equals("LOOHP") || event.getPlayer().getUsername().equals("AppLEshakE")) {
-                sendMessage(event.getPlayer(), Component.text(TextColor.GOLD + "InteractiveChat (Velocity) " + getDescription().getVersion() + " is running!"));
+                sendMessage(event.getPlayer(), Component.text(TextColor.GOLD + "InteractiveChat（Velocity）" + getDescription().getVersion() + " 正在运行！"));
             }
         }).delay(100, TimeUnit.MILLISECONDS).schedule();
 
@@ -995,8 +995,8 @@ public class InteractiveChatVelocity {
             String proxyVersion = getDescription().getVersion();
             for (BackendInteractiveChatData data : serverInteractiveChatInfo.values()) {
                 if (data.isOnline() && data.getProtocolVersion() != Registry.PLUGIN_MESSAGING_PROTOCOL_VERSION) {
-                    String msg = TextColor.RED + "[InteractiveChat] Warning: Backend Server " + data.getServer() + " is not running a version of InteractiveChat which has the same plugin messaging protocol version as the proxy!";
-                    HoverEvent<Component> hoverComponent = Component.text(TextColor.YELLOW + "Proxy Version: " + proxyVersion + " (" + Registry.PLUGIN_MESSAGING_PROTOCOL_VERSION + ")\n" + TextColor.RED + data.getServer() + " Version: " + data.getVersion() + " (" + data.getProtocolVersion() + ")").asHoverEvent();
+                    String msg = TextColor.RED + "[InteractiveChat] 警告：后端服务器 " + data.getServer() + " 运行的 InteractiveChat 插件消息协议版本与代理不一致！";
+                    HoverEvent<Component> hoverComponent = Component.text(TextColor.YELLOW + "代理版本：" + proxyVersion + "（" + Registry.PLUGIN_MESSAGING_PROTOCOL_VERSION + "）\n" + TextColor.RED + data.getServer() + " 版本：" + data.getVersion() + "（" + data.getProtocolVersion() + "）").asHoverEvent();
                     TextComponent text = Component.text(msg).hoverEvent(hoverComponent);
                     sendMessage(player, text);
                     sendMessage(getServer().getConsoleCommandSource(), text);

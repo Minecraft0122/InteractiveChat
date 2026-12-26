@@ -48,7 +48,7 @@ public class ExcellentEnchantsHook {
             }
             return true;
         } catch (Throwable e) {
-            new RuntimeException("Unable to hook into ExcellentEnchants due to error (Is it up to date?)", e).printStackTrace();
+            new RuntimeException("接入 ExcellentEnchants 失败，请检查其是否为最新版本", e).printStackTrace();
             return false;
         }
     }

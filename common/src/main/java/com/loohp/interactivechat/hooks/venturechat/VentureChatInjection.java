@@ -70,7 +70,7 @@ public class VentureChatInjection implements Listener {
             if (event.getPlugin().getName().equalsIgnoreCase("VentureChat")) {
                 Scheduler.runTaskLater(InteractiveChat.plugin, () -> {
                     _init_();
-                    Bukkit.getServer().getConsoleSender().sendMessage(ChatColor.LIGHT_PURPLE + "[InteractiveChat] InteractiveChat has injected into VentureChat!");
+                    Bukkit.getServer().getConsoleSender().sendMessage(ChatColor.LIGHT_PURPLE + "[InteractiveChat] InteractiveChat 已注入 VentureChat!");
                 }, 100);
             }
         }

@@ -115,20 +115,20 @@ public class ServerPingBungee {
                     int packetId = DataStreamIO.readVarInt(input);
 
                     if (packetId == -1) {
-                        throw new IOException("Premature end of stream.");
+                        throw new IOException("数据流提前结束。");
                     }
 
                     if (packetId != 0x00) { //we want a status response
-                        throw new IOException("Invalid packetID " + Integer.toHexString(packetId));
+                        throw new IOException("无效的数据包 ID：" + Integer.toHexString(packetId));
                     }
                     int length = DataStreamIO.readVarInt(input); //length of json string
 
                     if (length == -1) {
-                        throw new IOException("Premature end of stream.");
+                        throw new IOException("数据流提前结束。");
                     }
 
                     if (length == 0) {
-                        throw new IOException("Invalid string length.");
+                        throw new IOException("无效的字符串长度。");
                     }
 
                     byte[] in = new byte[length];
@@ -180,11 +180,11 @@ public class ServerPingBungee {
                     int pong = (int) (System.currentTimeMillis() - start);
 
                     if (packetId == -1) {
-                        throw new IOException("Premature end of stream.");
+                        throw new IOException("数据流提前结束。");
                     }
 
                     if (packetId != 0x01) { //we want a pong
-                        throw new IOException("Invalid packetID " + Integer.toHexString(packetId));
+                        throw new IOException("无效的数据包 ID：" + Integer.toHexString(packetId));
                     }
 
                     future.complete(new ServerPingBungee(pong, present));

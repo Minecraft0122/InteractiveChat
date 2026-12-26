@@ -49,7 +49,7 @@ public class ModernChatCompletionTask implements Listener {
 
     public ModernChatCompletionTask() {
         if (!isSupported()) {
-            throw new IllegalStateException("ModernChatCompletion is not supported on this server");
+            throw new IllegalStateException("此服务器不支持 ModernChatCompletion");
         }
         this.registered = new ConcurrentHashMap<>();
         run();

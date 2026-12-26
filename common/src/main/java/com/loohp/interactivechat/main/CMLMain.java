@@ -48,20 +48,20 @@ public class CMLMain {
             String pluginName = pluginYaml.getString("name");
             String version = pluginYaml.getString("version");
 
-            System.out.println("Starting " + pluginName + " v" + version + " Tools...");
+            System.out.println("正在启动 " + pluginName + " v" + version + " 工具……");
             System.out.println();
             main: while (true) {
-                System.out.println("You are running " + pluginName + " v" + version);
+                System.out.println("你正在运行 " + pluginName + " v" + version);
                 System.out.println();
-                System.out.println("Links:");
+                System.out.println("链接：");
                 System.out.println("SpigotMC: \"https://www.spigotmc.org/resources/75870/\"");
                 System.out.println("GitHub: \"https://github.com/LOOHP/InteractiveChat\"");
                 System.out.println("Discord: \"https://loohpjames.com/dev-discord\"");
                 System.out.println("Build Server: \"https://ci.loohpjames.com\"");
                 System.out.println();
-                System.out.println("Select one of the tools by typing in their corresponding number");
+                System.out.println("请输入对应数字选择工具");
 
-                System.out.println("1. Validate Plugin Configs   2. Generate Default Configs   3. Exit");
+                System.out.println("1. 验证插件配置   2. 生成默认配置   3. 退出");
 
                 String input = IN.readLine();
                 switch (input) {
@@ -76,7 +76,7 @@ public class CMLMain {
                 }
             }
         } catch (Throwable e) {
-            System.err.println("An error occurred!");
+            System.err.println("发生错误！");
             e.printStackTrace();
         }
     }
@@ -86,7 +86,7 @@ public class CMLMain {
         if (!folder.exists() || !folder.isDirectory()) {
             folder = new File("InteractiveChatBungee");
             if (!folder.exists() || !folder.isDirectory()) {
-                System.out.println("Error: Plugin folder not found");
+                System.out.println("错误：未找到插件文件夹");
                 return;
             }
         }
@@ -100,13 +100,13 @@ public class CMLMain {
                 results.put(file, validateConfigurationSection("", yaml));
             }
         }
-        StringBuilder message = new StringBuilder("Validation Results: (Plugin Folder: " + folder.getAbsolutePath() + ")\n");
+        StringBuilder message = new StringBuilder("验证结果：（插件文件夹：" + folder.getAbsolutePath() + ")\n");
         for (Entry<File, List<String>> entry : results.entrySet()) {
             String fileName = entry.getKey().getName();
             List<String> errors = entry.getValue();
             message.append("\n").append(fileName).append(": ");
             if (errors.isEmpty()) {
-                message.append("Valid!\n");
+                message.append("有效！\n");
             } else {
                 message.append("\n");
                 for (String error : errors) {
@@ -114,7 +114,7 @@ public class CMLMain {
                 }
             }
         }
-        message.append("\nNote that a valid config doesn't mean REGEX are valid.");
+        message.append("\n注意：配置有效并不代表正则表达式一定有效。");
         System.out.println(message);
     }
 
@@ -129,18 +129,18 @@ public class CMLMain {
                         errors.addAll(validateConfigurationSection(path, (ConfigurationSection) value));
                     }
                 } catch (Throwable e) {
-                    errors.add("Failed to parse option around: " + path);
+                    errors.add("解析以下配置项时失败：" + path);
                 }
             }
         } catch (Throwable e) {
-            errors.add("Failed to parse option around: " + currentPath);
+            errors.add("解析以下配置项时失败：" + currentPath);
         }
         return errors;
     }
 
     protected static void generateDefaultConfigs() throws IOException {
-        System.out.println("Generate configs for...");
-        System.out.println("1. Spigot (Backend)   2. Bungeecord (Proxy)");
+        System.out.println("生成以下平台的配置……");
+        System.out.println("1. Spigot（后端）   2. BungeeCord（代理）");
         String input = IN.readLine();
         File folder = null;
         if (input.equals("1")) {
@@ -156,7 +156,7 @@ public class CMLMain {
             FileUtils.copy(CMLMain.class.getClassLoader().getResourceAsStream("config_proxy.yml"), new File(folder, "bungeeconfig.yml"));
         }
         if (folder != null) {
-            System.out.println("Files saved at: " + folder.getAbsolutePath());
+            System.out.println("文件已保存至：" + folder.getAbsolutePath());
         }
     }
 

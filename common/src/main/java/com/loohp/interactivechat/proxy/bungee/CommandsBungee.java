@@ -22,9 +22,6 @@ package com.loohp.interactivechat.proxy.bungee;
 
 import com.loohp.interactivechat.proxy.objectholders.BackendInteractiveChatData;
 import com.loohp.interactivechat.registry.Registry;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.event.ClickEvent;
-import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import net.md_5.bungee.api.ChatColor;
 import net.md_5.bungee.api.CommandSender;
@@ -53,24 +50,24 @@ public class CommandsBungee extends Command implements TabExecutor {
                 }
 
                 if (args[0].equalsIgnoreCase("backendinfo") && InteractiveChatBungee.hasPermission(sender, "interactivechat.backendinfo").get()) {
-                    InteractiveChatBungee.sendMessage(sender, LegacyComponentSerializer.legacySection().deserialize(ChatColor.AQUA + "Proxy -> InteractiveChat: " + InteractiveChatBungee.plugin.getDescription().getVersion() + " (PM Protocol: " + Registry.PLUGIN_MESSAGING_PROTOCOL_VERSION + ")"));
-                    InteractiveChatBungee.sendMessage(sender, LegacyComponentSerializer.legacySection().deserialize(ChatColor.AQUA + "Expected latency: " + InteractiveChatBungee.delay + " ms"));
-                    InteractiveChatBungee.sendMessage(sender, LegacyComponentSerializer.legacySection().deserialize(ChatColor.AQUA + "Backends under this proxy:"));
+                    InteractiveChatBungee.sendMessage(sender, LegacyComponentSerializer.legacySection().deserialize(ChatColor.AQUA + "代理 -> InteractiveChat：" + InteractiveChatBungee.plugin.getDescription().getVersion() + "（插件消息协议：" + Registry.PLUGIN_MESSAGING_PROTOCOL_VERSION + "）"));
+                    InteractiveChatBungee.sendMessage(sender, LegacyComponentSerializer.legacySection().deserialize(ChatColor.AQUA + "预计延迟：" + InteractiveChatBungee.delay + " 毫秒"));
+                    InteractiveChatBungee.sendMessage(sender, LegacyComponentSerializer.legacySection().deserialize(ChatColor.AQUA + "此代理下的后端服务器："));
                     ProxyServer.getInstance().getServers().values().stream().sorted(Comparator.comparing(each -> each.getName())).forEach(server -> {
                         String name = server.getName();
                         BackendInteractiveChatData data = InteractiveChatBungee.serverInteractiveChatInfo.get(name);
                         if (data == null) {
-                            InteractiveChatBungee.sendMessage(sender, LegacyComponentSerializer.legacySection().deserialize(ChatColor.RED + name + " -> Attempting to retrieve data from backend..."));
+                            InteractiveChatBungee.sendMessage(sender, LegacyComponentSerializer.legacySection().deserialize(ChatColor.RED + name + " -> 正在从后端获取数据……"));
                         } else {
                             String minecraftVersion = data.getExactMinecraftVersion();
                             if (data.isOnline()) {
                                 if (!data.hasInteractiveChat()) {
-                                    InteractiveChatBungee.sendMessage(sender, LegacyComponentSerializer.legacySection().deserialize(ChatColor.YELLOW + name + " -> InteractiveChat: NOT INSTALLED (PM Protocol: -1) | Minecraft: " + minecraftVersion + " | Ping: " + (data.getPing() < 0 ? "N/A" : (data.getPing() + " ms"))));
+                                    InteractiveChatBungee.sendMessage(sender, LegacyComponentSerializer.legacySection().deserialize(ChatColor.YELLOW + name + " -> 未安装 InteractiveChat（插件消息协议：-1） | Minecraft：" + minecraftVersion + " | 延迟：" + (data.getPing() < 0 ? "未知" : (data.getPing() + " 毫秒"))));
                                 } else {
-                                    InteractiveChatBungee.sendMessage(sender, LegacyComponentSerializer.legacySection().deserialize(ChatColor.GREEN + name + " -> InteractiveChat: " + data.getVersion() + " (PM Protocol: " + data.getProtocolVersion() + ") | Minecraft: " + minecraftVersion + " | Ping: " + (data.getPing() < 0 ? "N/A" : (data.getPing() + " ms"))));
+                                    InteractiveChatBungee.sendMessage(sender, LegacyComponentSerializer.legacySection().deserialize(ChatColor.GREEN + name + " -> InteractiveChat：" + data.getVersion() + "（插件消息协议：" + data.getProtocolVersion() + "） | Minecraft：" + minecraftVersion + " | 延迟：" + (data.getPing() < 0 ? "未知" : (data.getPing() + " 毫秒"))));
                                 }
                             } else {
-                                InteractiveChatBungee.sendMessage(sender, LegacyComponentSerializer.legacySection().deserialize(ChatColor.RED + name + " -> Status: OFFLINE"));
+                                InteractiveChatBungee.sendMessage(sender, LegacyComponentSerializer.legacySection().deserialize(ChatColor.RED + name + " -> 状态：离线"));
                             }
 
                         }
@@ -100,12 +97,8 @@ public class CommandsBungee extends Command implements TabExecutor {
     }
 
     private void defaultMessage(CommandSender sender) {
-        InteractiveChatBungee.sendMessage(sender, LegacyComponentSerializer.legacySection().deserialize(ChatColor.AQUA + "InteractiveChat written by LOOHP!"));
-        InteractiveChatBungee.sendMessage(sender, LegacyComponentSerializer.legacySection().deserialize(ChatColor.GOLD + "You are running InteractiveChat " + ChatColor.GREEN + "(Bungeecord)" + ChatColor.GOLD + " version: " + InteractiveChatBungee.plugin.getDescription().getVersion()));
-        Component update = LegacyComponentSerializer.legacySection().deserialize(ChatColor.YELLOW + "Use " + ChatColor.GREEN + "/interactivechat update" + ChatColor.YELLOW + " for update checks!");
-        update = update.clickEvent(ClickEvent.runCommand("/interactivechat update"));
-        update = update.hoverEvent(HoverEvent.showText(LegacyComponentSerializer.legacySection().deserialize(ChatColor.LIGHT_PURPLE + "Or Click Me!")));
-        InteractiveChatBungee.sendMessage(sender, update);
+        InteractiveChatBungee.sendMessage(sender, LegacyComponentSerializer.legacySection().deserialize(ChatColor.AQUA + "InteractiveChat 作者：LOOHP！"));
+        InteractiveChatBungee.sendMessage(sender, LegacyComponentSerializer.legacySection().deserialize(ChatColor.GOLD + "你正在运行 InteractiveChat " + ChatColor.GREEN + "（BungeeCord）" + ChatColor.GOLD + "，版本：" + InteractiveChatBungee.plugin.getDescription().getVersion()));
     }
 
 }

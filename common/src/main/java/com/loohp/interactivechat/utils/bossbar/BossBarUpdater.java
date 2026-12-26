@@ -57,7 +57,7 @@ public abstract class BossBarUpdater implements BossBar.Listener, AutoCloseable 
         if (InteractiveChat.version.isNewerOrEqualTo(MCVersion.V1_9)) {
             return new BossBarUpdaterImpl(bossbar, players);
         } else {
-            throw new UnsupportedOperationException("Bossbars are not supported on this version of Minecraft.");
+            throw new UnsupportedOperationException("当前 Minecraft 版本不支持 Boss 栏。");
         }
     }
 
