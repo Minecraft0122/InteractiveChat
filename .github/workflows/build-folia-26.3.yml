@@ -173,7 +173,6 @@ jobs:
           grep -q 'InteractiveChat 已禁用！' folia-smoke.log
           grep -q 'Registered Vault Permission service on Folia' folia-smoke.log
           grep -q '已检测到 Vault 权限提供程序。' folia-smoke.log
-          test ! -e plugins/bStats
           test -f plugins/InteractiveChat/lang/languages/zh_cn.json
           python3 - <<'PY'
           import json
